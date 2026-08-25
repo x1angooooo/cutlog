@@ -1308,18 +1308,44 @@ function updateSummary() {
 
   calorieGoalText.textContent =
     `/ ${goals.calories} kcal`;
+  
+  proteinElement.innerHTML = `
+    <span class="macro-current">
+      ${protein.toFixed(1)}
+    </span>
+  
+    <span class="macro-line"></span>
+  
+    <span class="macro-goal">
+      ${goals.protein} g
+    </span>
+  `;
+  
+  carbsElement.innerHTML = `
+    <span class="macro-current">
+      ${carbs.toFixed(1)}
+    </span>
+  
+    <span class="macro-line"></span>
+  
+    <span class="macro-goal">
+      ${goals.carbs} g
+    </span>
+  `;
+  
+  fatElement.innerHTML = `
+    <span class="macro-current">
+      ${fat.toFixed(1)}
+    </span>
+  
+    <span class="macro-line"></span>
+  
+    <span class="macro-goal">
+      ${goals.fat} g
+    </span>
+  `;
 
 
-  proteinElement.textContent =
-    `${protein.toFixed(1)} / ${goals.protein} g`;
-
-
-  carbsElement.textContent =
-    `${carbs.toFixed(1)} / ${goals.carbs} g`;
-
-
-  fatElement.textContent =
-    `${fat.toFixed(1)} / ${goals.fat} g`;
 
 
   let progress =
