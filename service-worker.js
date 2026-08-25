@@ -1,5 +1,5 @@
 const CACHE_NAME =
-  "food-log-v1";
+  "food-log-v2";
 
 const ASSETS = [
   "./",
