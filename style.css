@@ -1,0 +1,905 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  background: #f5f5f7;
+  color: #1d1d1f;
+}
+
+body.panel-open {
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+  max-width: 500px;
+
+  margin: 0 auto;
+
+  padding:
+    calc(24px + env(safe-area-inset-top))
+    18px
+    120px;
+}
+
+header {
+  margin-bottom: 25px;
+}
+
+header h1 {
+  margin: 0;
+
+  font-size: 32px;
+}
+
+.date {
+  margin-bottom: 5px;
+
+  color: #777;
+}
+
+.calorie-card {
+  background: white;
+
+  border-radius: 20px;
+
+  padding: 22px;
+
+  margin-bottom: 16px;
+}
+
+.calorie-card p {
+  margin-top: 0;
+
+  color: #777;
+}
+
+.calorie-number {
+  font-size: 32px;
+  font-weight: 700;
+
+  margin-bottom: 18px;
+}
+
+.goal {
+  font-size: 17px;
+
+  color: #888;
+
+  font-weight: 400;
+}
+
+.progress-background {
+  width: 100%;
+  height: 10px;
+
+  background: #e5e5ea;
+
+  border-radius: 10px;
+
+  overflow: hidden;
+}
+
+.progress-bar {
+  width: 0%;
+  height: 100%;
+
+  background: #34c759;
+
+  border-radius: 10px;
+
+  transition: width 0.3s;
+}
+
+.macros {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 10px;
+
+  margin-bottom: 30px;
+}
+
+.macro {
+  background: white;
+
+  border-radius: 16px;
+
+  padding: 16px 10px;
+
+  text-align: center;
+}
+
+.macro span {
+  display: block;
+
+  color: #777;
+
+  font-size: 13px;
+
+  margin-bottom: 6px;
+}
+
+.macro strong {
+  font-size: 18px;
+}
+
+.section-title h2 {
+  font-size: 20px;
+}
+
+.meal-list {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 10px;
+}
+
+.empty {
+  background: white;
+
+  border-radius: 16px;
+
+  padding: 30px;
+
+  text-align: center;
+
+  color: #999;
+}
+
+.meal-card {
+  background: white;
+
+  border-radius: 16px;
+
+  padding: 16px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 12px;
+}
+
+.meal-info {
+  margin-top: 6px;
+
+  color: #888;
+
+  font-size: 13px;
+}
+
+.meal-right {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-end;
+
+  gap: 8px;
+
+  white-space: nowrap;
+}
+
+.delete-button {
+  border: none;
+
+  background: transparent;
+
+  color: #ff3b30;
+
+  cursor: pointer;
+}
+
+.add-button {
+  position: fixed;
+
+  bottom:
+    calc(25px + env(safe-area-inset-bottom));
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: calc(100% - 36px);
+
+  max-width: 464px;
+
+  border: none;
+
+  border-radius: 16px;
+
+  padding: 17px;
+
+  font-size: 17px;
+
+  font-weight: 600;
+
+  background: #34c759;
+
+  color: white;
+
+  cursor: pointer;
+
+  z-index: 10;
+}
+
+.add-button:active {
+  transform:
+    translateX(-50%)
+    scale(0.98);
+}
+
+.overlay {
+  position: fixed;
+
+  inset: 0;
+
+  background:
+    rgba(0, 0, 0, 0.35);
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  transition: opacity 0.25s;
+
+  z-index: 20;
+}
+
+.overlay.active {
+  opacity: 1;
+
+  pointer-events: auto;
+}
+
+.add-panel {
+  position: fixed;
+
+  left: 50%;
+
+  bottom: 0;
+
+  transform:
+    translate(-50%, 105%);
+
+  width: 100%;
+
+  max-width: 500px;
+
+  background: white;
+
+  border-radius:
+    24px 24px 0 0;
+
+  padding:
+    10px
+    20px
+    calc(20px + env(safe-area-inset-bottom));
+
+  transition:
+    transform 0.3s ease;
+
+  z-index: 30;
+
+  max-height: 92vh;
+
+  overflow-y: auto;
+}
+
+.add-panel.active {
+  transform:
+    translate(-50%, 0);
+}
+
+.panel-handle {
+  width: 40px;
+  height: 5px;
+
+  margin:
+    0 auto 10px;
+
+  border-radius: 999px;
+
+  background: #d1d1d6;
+}
+
+.panel-header {
+  display: flex;
+
+  justify-content:
+    space-between;
+
+  align-items: center;
+
+  margin-bottom: 18px;
+}
+
+.panel-header h2 {
+  margin: 0;
+
+  font-size: 24px;
+}
+
+.close-button {
+  width: 34px;
+  height: 34px;
+
+  border: none;
+
+  border-radius: 50%;
+
+  background: #f2f2f7;
+
+  color: #555;
+
+  cursor: pointer;
+}
+
+.remembered-section {
+  margin-bottom: 16px;
+}
+
+.remembered-header {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: baseline;
+
+  gap: 12px;
+
+  margin-bottom: 10px;
+}
+
+.remembered-header h3 {
+  margin: 0;
+
+  font-size: 16px;
+}
+
+.remembered-header span {
+  color: #999;
+
+  font-size: 12px;
+}
+
+.remembered-food-list {
+  display: flex;
+
+  gap: 8px;
+
+  overflow-x: auto;
+
+  padding-bottom: 4px;
+
+  scrollbar-width: none;
+}
+
+.remembered-food-list::-webkit-scrollbar {
+  display: none;
+}
+
+.remembered-food-card {
+  position: relative;
+
+  min-width: 155px;
+
+  border: 1px solid #e4e4e8;
+
+  border-radius: 14px;
+
+  background: #fafafa;
+
+  padding: 12px 38px 12px 12px;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  flex: 0 0 auto;
+}
+
+.remembered-food-card:active {
+  transform: scale(0.98);
+}
+
+.remembered-food-name {
+  display: block;
+
+  font-weight: 600;
+
+  margin-bottom: 5px;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+.remembered-food-kcal {
+  display: block;
+
+  font-size: 13px;
+
+  color: #666;
+
+  margin-bottom: 3px;
+}
+
+.remembered-food-macros {
+  display: block;
+
+  font-size: 11px;
+
+  color: #999;
+
+  white-space: nowrap;
+}
+
+.favorite-button {
+  position: absolute;
+
+  top: 8px;
+  right: 8px;
+
+  width: 28px;
+  height: 28px;
+
+  border: none;
+
+  border-radius: 50%;
+
+  background: transparent;
+
+  font-size: 19px;
+
+  color: #b0b0b5;
+
+  cursor: pointer;
+
+  display: grid;
+
+  place-items: center;
+}
+
+.favorite-button.is-favorite {
+  color: #f5a623;
+}
+
+.no-remembered-foods {
+  width: 100%;
+
+  padding: 12px;
+
+  border-radius: 12px;
+
+  background: #f5f5f7;
+
+  color: #999;
+
+  font-size: 13px;
+
+  text-align: center;
+}
+
+.form-divider {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  color: #aaa;
+
+  font-size: 12px;
+
+  margin: 8px 0 16px;
+}
+
+.form-divider::before,
+.form-divider::after {
+  content: "";
+
+  flex: 1;
+
+  height: 1px;
+
+  background: #ececef;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  font-size: 14px;
+
+  color: #666;
+}
+
+.form-group input {
+  width: 100%;
+
+  border: 1px solid #dedee3;
+
+  border-radius: 13px;
+
+  padding: 14px;
+
+  outline: none;
+
+  background: #fafafa;
+
+  font-size: 16px;
+}
+
+.form-group input:focus {
+  border-color: #34c759;
+
+  background: white;
+}
+
+.input-unit {
+  position: relative;
+}
+
+.input-unit input {
+  padding-right: 55px;
+}
+
+.input-unit span {
+  position: absolute;
+
+  right: 14px;
+
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  color: #888;
+
+  pointer-events: none;
+}
+
+.macro-input-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 10px;
+}
+
+.save-button {
+  width: 100%;
+
+  border: none;
+
+  border-radius: 15px;
+
+  padding: 16px;
+
+  margin-top: 8px;
+
+  background: #34c759;
+
+  color: white;
+
+  font-size: 17px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.save-button:active {
+  transform: scale(0.99);
+}
+
+.tabs {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 6px;
+
+  background: #e9e9ed;
+
+  padding: 4px;
+
+  border-radius: 12px;
+
+  margin-bottom: 24px;
+}
+
+.tab-button {
+  border: none;
+
+  padding: 10px;
+
+  border-radius: 9px;
+
+  background: transparent;
+
+  color: #666;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.tab-button.active {
+  background: white;
+
+  color: #1d1d1f;
+
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.hidden {
+  display: none;
+}
+
+.history-list {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 14px;
+}
+
+.history-day {
+  background: white;
+
+  border-radius: 18px;
+
+  padding: 18px;
+}
+
+.history-date {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 14px;
+}
+
+.history-date h3 {
+  margin: 0;
+
+  font-size: 18px;
+}
+
+.history-total {
+  font-weight: 600;
+}
+
+.history-macros {
+  font-size: 13px;
+
+  color: #888;
+}
+
+.history-foods {
+  margin-top: 14px;
+
+  padding-top: 12px;
+
+  border-top: 1px solid #eee;
+}
+
+.history-food {
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 5px 0;
+
+  font-size: 14px;
+}
+
+.history-actions {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+}
+
+.history-delete-button {
+  border: none;
+
+  background: transparent;
+
+  color: #ff3b30;
+
+  font-size: 14px;
+
+  cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+
+  body {
+    background: #1c1c1e;
+
+    color: #f5f5f7;
+  }
+
+  .calorie-card,
+  .macro,
+  .empty,
+  .meal-card,
+  .add-panel,
+  .history-day {
+    background: #2c2c2e;
+  }
+
+  .progress-background {
+    background: #48484a;
+  }
+
+  .tabs {
+    background: #2c2c2e;
+  }
+
+  .tab-button.active {
+    background: #3a3a3c;
+
+    color: white;
+  }
+
+  .form-group input {
+    background: #3a3a3c;
+
+    border-color: #48484a;
+
+    color: white;
+  }
+
+  .form-group input:focus {
+    background: #3a3a3c;
+  }
+
+  .close-button {
+    background: #3a3a3c;
+
+    color: white;
+  }
+
+  .remembered-food-card {
+    background: #3a3a3c;
+
+    border-color: #4a4a4d;
+  }
+
+  .remembered-food-kcal {
+    color: #d0d0d4;
+  }
+
+  .remembered-food-macros {
+    color: #999;
+  }
+
+  .no-remembered-foods {
+    background: #3a3a3c;
+  }
+
+  .form-divider::before,
+  .form-divider::after {
+    background: #48484a;
+  }
+
+  .history-foods {
+    border-color: #48484a;
+  }
+}
+
+
+/* =============================
+   新增食物：記憶 / 手動 分頁
+   ============================= */
+
+.add-mode-tabs {
+  display: grid;
+
+  grid-template-columns:
+    1fr 1fr;
+
+  gap: 6px;
+
+  background: #f2f2f7;
+
+  padding: 4px;
+
+  border-radius: 12px;
+
+  margin-bottom: 18px;
+}
+
+.add-mode-tab {
+  border: none;
+
+  border-radius: 9px;
+
+  padding: 10px;
+
+  background: transparent;
+
+  color: #777;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.add-mode-tab.active {
+  background: white;
+
+  color: #1d1d1f;
+
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.add-mode-content {
+  min-height: 0;
+}
+
+.add-mode-content.hidden {
+  display: none;
+}
+
+#memoryMode {
+  margin-bottom: 4px;
+}
+
+#manualMode {
+  padding-top: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+
+  .add-mode-tabs {
+    background: #3a3a3c;
+  }
+
+  .add-mode-tab.active {
+    background: #48484a;
+
+    color: white;
+  }
+}

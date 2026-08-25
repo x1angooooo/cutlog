@@ -1,0 +1,1904 @@
+const todayTab =
+  document.getElementById("todayTab");
+
+const historyTab =
+  document.getElementById("historyTab");
+
+const todayPage =
+  document.getElementById("todayPage");
+
+const historyPage =
+  document.getElementById("historyPage");
+
+const historyList =
+  document.getElementById("historyList");
+
+const addButton =
+  document.getElementById("addButton");
+
+const closeButton =
+  document.getElementById("closeButton");
+
+const saveButton =
+  document.getElementById("saveButton");
+
+const addPanel =
+  document.getElementById("addPanel");
+
+const overlay =
+  document.getElementById("overlay");
+
+const mealList =
+  document.getElementById("mealList");
+
+const currentCalories =
+  document.getElementById("currentCalories");
+
+const proteinElement =
+  document.getElementById("protein");
+
+const carbsElement =
+  document.getElementById("carbs");
+
+const fatElement =
+  document.getElementById("fat");
+
+const calorieProgress =
+  document.getElementById("calorieProgress");
+
+const calorieGoalText =
+  document.querySelector(
+    ".calorie-number .goal"
+  );
+
+const foodName =
+  document.getElementById("foodName");
+
+const caloriesInput =
+  document.getElementById("caloriesInput");
+
+const proteinInput =
+  document.getElementById("proteinInput");
+
+const carbsInput =
+  document.getElementById("carbsInput");
+
+const fatInput =
+  document.getElementById("fatInput");
+
+const rememberedFoodList =
+  document.getElementById("rememberedFoodList");
+
+const memoryModeTab =
+  document.getElementById("memoryModeTab");
+
+const manualModeTab =
+  document.getElementById("manualModeTab");
+
+const memoryMode =
+  document.getElementById("memoryMode");
+
+const manualMode =
+  document.getElementById("manualMode");
+
+
+// =============================
+// 讀取資料
+// =============================
+
+let meals =
+  JSON.parse(
+    localStorage.getItem("meals")
+  ) || [];
+
+let foods =
+  JSON.parse(
+    localStorage.getItem("foods")
+  ) || [];
+
+let goals =
+  JSON.parse(
+    localStorage.getItem("goals")
+  ) || {
+    calories: 2000,
+    protein: 140,
+    carbs: 200,
+    fat: 60
+  };
+
+
+// =============================
+// 建立每日目標 UI
+// 不需要修改 index.html
+// =============================
+
+function createGoalUI() {
+
+  const calorieCard =
+    document.querySelector(
+      ".calorie-card"
+    );
+
+  const editGoalButton =
+    document.createElement(
+      "button"
+    );
+
+  editGoalButton.id =
+    "editGoalButton";
+
+  editGoalButton.type =
+    "button";
+
+  editGoalButton.className =
+    "edit-goal-button";
+
+  editGoalButton.textContent =
+    "編輯每日目標";
+
+  calorieCard.appendChild(
+    editGoalButton
+  );
+
+
+  const goalPanel =
+    document.createElement(
+      "section"
+    );
+
+  goalPanel.id =
+    "goalPanel";
+
+  goalPanel.className =
+    "goal-panel";
+
+  goalPanel.innerHTML = `
+    <div class="panel-handle"></div>
+
+    <div class="panel-header">
+
+      <h2>
+        每日目標
+      </h2>
+
+      <button
+        id="closeGoalButton"
+        class="close-button"
+        type="button"
+      >
+        ✕
+      </button>
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label for="goalCaloriesInput">
+        熱量
+      </label>
+
+      <div class="input-unit">
+
+        <input
+          id="goalCaloriesInput"
+          type="number"
+          inputmode="decimal"
+        >
+
+        <span>
+          kcal
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label for="goalProteinInput">
+        蛋白質
+      </label>
+
+      <div class="input-unit">
+
+        <input
+          id="goalProteinInput"
+          type="number"
+          inputmode="decimal"
+        >
+
+        <span>
+          g
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label for="goalCarbsInput">
+        碳水
+      </label>
+
+      <div class="input-unit">
+
+        <input
+          id="goalCarbsInput"
+          type="number"
+          inputmode="decimal"
+        >
+
+        <span>
+          g
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label for="goalFatInput">
+        脂肪
+      </label>
+
+      <div class="input-unit">
+
+        <input
+          id="goalFatInput"
+          type="number"
+          inputmode="decimal"
+        >
+
+        <span>
+          g
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <button
+      id="saveGoalButton"
+      class="save-button"
+      type="button"
+    >
+      儲存目標
+    </button>
+  `;
+
+  document.body.appendChild(
+    goalPanel
+  );
+
+
+  // 直接由 JS 補上 CSS
+  const style =
+    document.createElement(
+      "style"
+    );
+
+  style.textContent = `
+
+    .edit-goal-button {
+      margin-top: 16px;
+
+      border: none;
+
+      background: transparent;
+
+      color: #34c759;
+
+      font-weight: 600;
+
+      padding: 0;
+
+      cursor: pointer;
+    }
+
+
+    .goal-panel {
+      position: fixed;
+
+      left: 50%;
+      bottom: 0;
+
+      transform:
+        translate(-50%, 105%);
+
+      width: 100%;
+      max-width: 500px;
+
+      background: white;
+
+      border-radius:
+        24px 24px 0 0;
+
+      padding:
+        10px
+        20px
+        calc(
+          20px +
+          env(safe-area-inset-bottom)
+        );
+
+      transition:
+        transform 0.3s ease;
+
+      z-index: 40;
+
+      max-height: 92vh;
+
+      overflow-y: auto;
+    }
+
+
+    .goal-panel.active {
+      transform:
+        translate(-50%, 0);
+    }
+
+
+    @media (
+      prefers-color-scheme: dark
+    ) {
+
+      .goal-panel {
+        background: #2c2c2e;
+      }
+
+    }
+
+  `;
+
+  document.head.appendChild(
+    style
+  );
+}
+
+
+// 先建立 UI
+createGoalUI();
+
+
+// =============================
+// 目標設定 DOM
+// =============================
+
+const editGoalButton =
+  document.getElementById(
+    "editGoalButton"
+  );
+
+const goalPanel =
+  document.getElementById(
+    "goalPanel"
+  );
+
+const closeGoalButton =
+  document.getElementById(
+    "closeGoalButton"
+  );
+
+const saveGoalButton =
+  document.getElementById(
+    "saveGoalButton"
+  );
+
+const goalCaloriesInput =
+  document.getElementById(
+    "goalCaloriesInput"
+  );
+
+const goalProteinInput =
+  document.getElementById(
+    "goalProteinInput"
+  );
+
+const goalCarbsInput =
+  document.getElementById(
+    "goalCarbsInput"
+  );
+
+const goalFatInput =
+  document.getElementById(
+    "goalFatInput"
+  );
+
+
+// =============================
+// 共用工具
+// =============================
+
+function getTodayDate() {
+
+  const now =
+    new Date();
+
+  const year =
+    now.getFullYear();
+
+  const month =
+    String(
+      now.getMonth() + 1
+    ).padStart(
+      2,
+      "0"
+    );
+
+  const day =
+    String(
+      now.getDate()
+    ).padStart(
+      2,
+      "0"
+    );
+
+  return `${year}-${month}-${day}`;
+}
+
+
+function createId() {
+
+  if (
+    window.crypto &&
+    typeof crypto.randomUUID ===
+      "function"
+  ) {
+
+    return crypto.randomUUID();
+
+  }
+
+  return (
+    Date.now().toString(36) +
+    Math.random()
+      .toString(36)
+      .slice(2)
+  );
+}
+
+
+function getNumber(input) {
+
+  const value =
+    Number(
+      input.value
+    );
+
+  if (
+    Number.isNaN(value)
+  ) {
+
+    return 0;
+
+  }
+
+  return value;
+}
+
+
+function escapeHTML(value) {
+
+  return String(value)
+    .replaceAll(
+      "&",
+      "&amp;"
+    )
+    .replaceAll(
+      "<",
+      "&lt;"
+    )
+    .replaceAll(
+      ">",
+      "&gt;"
+    )
+    .replaceAll(
+      '"',
+      "&quot;"
+    )
+    .replaceAll(
+      "'",
+      "&#039;"
+    );
+}
+
+
+// =============================
+// 儲存資料
+// =============================
+
+function saveMeals() {
+
+  localStorage.setItem(
+    "meals",
+    JSON.stringify(meals)
+  );
+
+}
+
+
+function saveFoods() {
+
+  localStorage.setItem(
+    "foods",
+    JSON.stringify(foods)
+  );
+
+}
+
+
+function saveGoals() {
+
+  localStorage.setItem(
+    "goals",
+    JSON.stringify(goals)
+  );
+
+}
+
+
+// =============================
+// 每日目標
+// =============================
+
+function openGoalPanel() {
+
+  goalCaloriesInput.value =
+    goals.calories;
+
+  goalProteinInput.value =
+    goals.protein;
+
+  goalCarbsInput.value =
+    goals.carbs;
+
+  goalFatInput.value =
+    goals.fat;
+
+
+  goalPanel.classList.add(
+    "active"
+  );
+
+  overlay.classList.add(
+    "active"
+  );
+
+  document.body.classList.add(
+    "panel-open"
+  );
+
+}
+
+
+function closeGoalPanel() {
+
+  goalPanel.classList.remove(
+    "active"
+  );
+
+  overlay.classList.remove(
+    "active"
+  );
+
+  document.body.classList.remove(
+    "panel-open"
+  );
+
+}
+
+
+function updateGoals() {
+
+  const newCalories =
+    getNumber(
+      goalCaloriesInput
+    );
+
+  const newProtein =
+    getNumber(
+      goalProteinInput
+    );
+
+  const newCarbs =
+    getNumber(
+      goalCarbsInput
+    );
+
+  const newFat =
+    getNumber(
+      goalFatInput
+    );
+
+
+  if (
+    newCalories <= 0
+  ) {
+
+    alert(
+      "熱量目標要大於 0"
+    );
+
+    return;
+
+  }
+
+
+  goals = {
+
+    calories:
+      newCalories,
+
+    protein:
+      newProtein,
+
+    carbs:
+      newCarbs,
+
+    fat:
+      newFat
+
+  };
+
+
+  saveGoals();
+
+  updateSummary();
+
+  closeGoalPanel();
+
+}
+
+
+// =============================
+// 今天的飲食
+// =============================
+
+function getTodayMeals() {
+
+  const today =
+    getTodayDate();
+
+  return meals.filter(
+    meal =>
+      meal.date === today
+  );
+
+}
+
+
+// =============================
+// 新增食物：記憶 / 手動
+// =============================
+
+function showMemoryMode() {
+
+  memoryMode.classList.remove(
+    "hidden"
+  );
+
+  manualMode.classList.add(
+    "hidden"
+  );
+
+  memoryModeTab.classList.add(
+    "active"
+  );
+
+  manualModeTab.classList.remove(
+    "active"
+  );
+
+  renderRememberedFoods();
+
+}
+
+
+function showManualMode() {
+
+  memoryMode.classList.add(
+    "hidden"
+  );
+
+  manualMode.classList.remove(
+    "hidden"
+  );
+
+  memoryModeTab.classList.remove(
+    "active"
+  );
+
+  manualModeTab.classList.add(
+    "active"
+  );
+
+}
+
+
+// =============================
+// 新增食物面板
+// =============================
+
+function openPanel() {
+
+  clearForm();
+
+  showMemoryMode();
+
+  addPanel.classList.add(
+    "active"
+  );
+
+  overlay.classList.add(
+    "active"
+  );
+
+  document.body.classList.add(
+    "panel-open"
+  );
+
+}
+
+
+function closePanel() {
+
+  addPanel.classList.remove(
+    "active"
+  );
+
+  overlay.classList.remove(
+    "active"
+  );
+
+  document.body.classList.remove(
+    "panel-open"
+  );
+
+}
+
+
+function closeAllPanels() {
+
+  addPanel.classList.remove(
+    "active"
+  );
+
+  goalPanel.classList.remove(
+    "active"
+  );
+
+  overlay.classList.remove(
+    "active"
+  );
+
+  document.body.classList.remove(
+    "panel-open"
+  );
+
+}
+
+
+function clearForm() {
+
+  foodName.value =
+    "";
+
+  caloriesInput.value =
+    "";
+
+  proteinInput.value =
+    "";
+
+  carbsInput.value =
+    "";
+
+  fatInput.value =
+    "";
+
+}
+
+
+// =============================
+// 食物記憶
+// =============================
+
+function rememberFood(meal) {
+
+  const normalizedName =
+    meal.name
+      .trim()
+      .toLowerCase();
+
+  const existingFood =
+    foods.find(
+      food =>
+        food.name
+          .trim()
+          .toLowerCase() ===
+        normalizedName
+    );
+
+
+  if (existingFood) {
+
+    existingFood.name =
+      meal.name;
+
+    existingFood.calories =
+      meal.calories;
+
+    existingFood.protein =
+      meal.protein;
+
+    existingFood.carbs =
+      meal.carbs;
+
+    existingFood.fat =
+      meal.fat;
+
+    existingFood.lastUsed =
+      Date.now();
+
+  } else {
+
+    foods.push({
+
+      id:
+        createId(),
+
+      name:
+        meal.name,
+
+      calories:
+        meal.calories,
+
+      protein:
+        meal.protein,
+
+      carbs:
+        meal.carbs,
+
+      fat:
+        meal.fat,
+
+      favorite:
+        false,
+
+      lastUsed:
+        Date.now()
+
+    });
+
+  }
+
+
+  saveFoods();
+
+  renderRememberedFoods();
+
+}
+
+
+function getSortedFoods() {
+
+  return [...foods]
+    .sort(
+      (a, b) => {
+
+        const favoriteDifference =
+          Number(
+            Boolean(
+              b.favorite
+            )
+          ) -
+          Number(
+            Boolean(
+              a.favorite
+            )
+          );
+
+
+        if (
+          favoriteDifference !== 0
+        ) {
+
+          return favoriteDifference;
+
+        }
+
+
+        return (
+          Number(
+            b.lastUsed || 0
+          ) -
+          Number(
+            a.lastUsed || 0
+          )
+        );
+
+      }
+    );
+
+}
+
+
+function renderRememberedFoods() {
+
+  rememberedFoodList.innerHTML =
+    "";
+
+  const sortedFoods =
+    getSortedFoods();
+
+
+  if (
+    sortedFoods.length === 0
+  ) {
+
+    rememberedFoodList.innerHTML = `
+      <div class="no-remembered-foods">
+        你輸入過的食物會出現在這裡
+      </div>
+    `;
+
+    return;
+
+  }
+
+
+  sortedFoods.forEach(
+    food => {
+
+      const card =
+        document.createElement(
+          "button"
+        );
+
+      card.type =
+        "button";
+
+      card.className =
+        "remembered-food-card";
+
+
+      card.innerHTML = `
+        <span class="remembered-food-name">
+
+          ${escapeHTML(
+            food.name
+          )}
+
+        </span>
+
+
+        <span class="remembered-food-kcal">
+
+          ${Number(
+            food.calories
+          ).toFixed(0)}
+          kcal
+
+        </span>
+
+
+        <span class="remembered-food-macros">
+
+          P ${Number(
+            food.protein
+          ).toFixed(1)}
+
+          · C ${Number(
+            food.carbs
+          ).toFixed(1)}
+
+          · F ${Number(
+            food.fat
+          ).toFixed(1)}
+
+        </span>
+
+
+        <span
+          class="
+            favorite-button
+            ${
+              food.favorite
+                ? "is-favorite"
+                : ""
+            }
+          "
+        >
+
+          ${
+            food.favorite
+              ? "★"
+              : "☆"
+          }
+
+        </span>
+      `;
+
+
+      card.addEventListener(
+        "click",
+        function (event) {
+
+          const favoriteButton =
+            event.target.closest(
+              ".favorite-button"
+            );
+
+
+          if (
+            favoriteButton
+          ) {
+
+            event.stopPropagation();
+
+            toggleFavorite(
+              food.id
+            );
+
+            return;
+
+          }
+
+
+          fillFoodForm(
+            food
+          );
+
+        }
+      );
+
+
+      rememberedFoodList.appendChild(
+        card
+      );
+
+    }
+  );
+
+}
+
+
+function fillFoodForm(food) {
+
+  foodName.value =
+    food.name;
+
+  caloriesInput.value =
+    food.calories;
+
+  proteinInput.value =
+    food.protein;
+
+  carbsInput.value =
+    food.carbs;
+
+  fatInput.value =
+    food.fat;
+
+
+  food.lastUsed =
+    Date.now();
+
+  saveFoods();
+
+  renderRememberedFoods();
+
+  showManualMode();
+
+}
+
+
+function toggleFavorite(id) {
+
+  const food =
+    foods.find(
+      food =>
+        food.id === id
+    );
+
+
+  if (!food) {
+
+    return;
+
+  }
+
+
+  food.favorite =
+    !food.favorite;
+
+  saveFoods();
+
+  renderRememberedFoods();
+
+}
+
+
+// =============================
+// 今天紀錄
+// =============================
+
+function renderMeals() {
+
+  mealList.innerHTML =
+    "";
+
+  const todayMeals =
+    getTodayMeals();
+
+
+  if (
+    todayMeals.length === 0
+  ) {
+
+    mealList.innerHTML = `
+      <div class="empty">
+
+        今天還沒有紀錄
+
+      </div>
+    `;
+
+  } else {
+
+    todayMeals.forEach(
+      meal => {
+
+        const card =
+          document.createElement(
+            "div"
+          );
+
+        card.className =
+          "meal-card";
+
+
+        card.innerHTML = `
+          <div>
+
+            <strong>
+
+              ${escapeHTML(
+                meal.name
+              )}
+
+            </strong>
+
+
+            <div class="meal-info">
+
+              P ${Number(
+                meal.protein
+              ).toFixed(1)} g
+
+              · C ${Number(
+                meal.carbs
+              ).toFixed(1)} g
+
+              · F ${Number(
+                meal.fat
+              ).toFixed(1)} g
+
+            </div>
+
+          </div>
+
+
+          <div class="meal-right">
+
+            <span>
+
+              ${Number(
+                meal.calories
+              ).toFixed(0)}
+              kcal
+
+            </span>
+
+
+            <button
+              class="delete-button"
+              type="button"
+            >
+
+              刪除
+
+            </button>
+
+          </div>
+        `;
+
+
+        const deleteButton =
+          card.querySelector(
+            ".delete-button"
+          );
+
+
+        deleteButton.addEventListener(
+          "click",
+          function () {
+
+            deleteMeal(
+              meal.id
+            );
+
+          }
+        );
+
+
+        mealList.appendChild(
+          card
+        );
+
+      }
+    );
+
+  }
+
+
+  updateSummary();
+
+}
+
+
+// =============================
+// 更新今日總計
+// =============================
+
+function updateSummary() {
+
+  const todayMeals =
+    getTodayMeals();
+
+  let calories =
+    0;
+
+  let protein =
+    0;
+
+  let carbs =
+    0;
+
+  let fat =
+    0;
+
+
+  todayMeals.forEach(
+    meal => {
+
+      calories +=
+        Number(
+          meal.calories
+        ) || 0;
+
+      protein +=
+        Number(
+          meal.protein
+        ) || 0;
+
+      carbs +=
+        Number(
+          meal.carbs
+        ) || 0;
+
+      fat +=
+        Number(
+          meal.fat
+        ) || 0;
+
+    }
+  );
+
+
+  currentCalories.textContent =
+    calories.toFixed(0);
+
+
+  calorieGoalText.textContent =
+    `/ ${goals.calories} kcal`;
+
+
+  proteinElement.textContent =
+    `${protein.toFixed(1)} / ${goals.protein} g`;
+
+
+  carbsElement.textContent =
+    `${carbs.toFixed(1)} / ${goals.carbs} g`;
+
+
+  fatElement.textContent =
+    `${fat.toFixed(1)} / ${goals.fat} g`;
+
+
+  let progress =
+    0;
+
+
+  if (
+    goals.calories > 0
+  ) {
+
+    progress =
+      calories /
+      goals.calories *
+      100;
+
+  }
+
+
+  if (
+    progress > 100
+  ) {
+
+    progress =
+      100;
+
+  }
+
+
+  calorieProgress.style.width =
+    progress + "%";
+
+}
+
+
+// =============================
+// 新增飲食
+// =============================
+
+function addMeal() {
+
+  const name =
+    foodName.value.trim();
+
+
+  if (!name) {
+
+    alert(
+      "先輸入食物名稱"
+    );
+
+    foodName.focus();
+
+    return;
+
+  }
+
+
+  const meal = {
+
+    id:
+      createId(),
+
+    date:
+      getTodayDate(),
+
+    name,
+
+    calories:
+      getNumber(
+        caloriesInput
+      ),
+
+    protein:
+      getNumber(
+        proteinInput
+      ),
+
+    carbs:
+      getNumber(
+        carbsInput
+      ),
+
+    fat:
+      getNumber(
+        fatInput
+      )
+
+  };
+
+
+  meals.push(
+    meal
+  );
+
+  saveMeals();
+
+  rememberFood(
+    meal
+  );
+
+  renderMeals();
+
+  renderHistory();
+
+  clearForm();
+
+  closePanel();
+
+}
+
+
+// =============================
+// 刪除單筆
+// =============================
+
+function deleteMeal(id) {
+
+  meals =
+    meals.filter(
+      meal =>
+        meal.id !== id
+    );
+
+
+  saveMeals();
+
+  renderMeals();
+
+  renderHistory();
+
+}
+
+
+// =============================
+// 歷史紀錄
+// =============================
+
+function renderHistory() {
+
+  historyList.innerHTML =
+    "";
+
+
+  if (
+    meals.length === 0
+  ) {
+
+    historyList.innerHTML = `
+      <div class="empty">
+
+        還沒有歷史紀錄
+
+      </div>
+    `;
+
+    return;
+
+  }
+
+
+  const grouped =
+    {};
+
+
+  meals.forEach(
+    meal => {
+
+      const date =
+        String(
+          meal.date
+        );
+
+
+      if (
+        !grouped[date]
+      ) {
+
+        grouped[date] =
+          [];
+
+      }
+
+
+      grouped[date].push(
+        meal
+      );
+
+    }
+  );
+
+
+  const dates =
+    Object.keys(
+      grouped
+    )
+      .sort()
+      .reverse();
+
+
+  dates.forEach(
+    date => {
+
+      const dayMeals =
+        grouped[date];
+
+      let calories =
+        0;
+
+      let protein =
+        0;
+
+      let carbs =
+        0;
+
+      let fat =
+        0;
+
+
+      dayMeals.forEach(
+        meal => {
+
+          calories +=
+            Number(
+              meal.calories
+            ) || 0;
+
+          protein +=
+            Number(
+              meal.protein
+            ) || 0;
+
+          carbs +=
+            Number(
+              meal.carbs
+            ) || 0;
+
+          fat +=
+            Number(
+              meal.fat
+            ) || 0;
+
+        }
+      );
+
+
+      const card =
+        document.createElement(
+          "div"
+        );
+
+      card.className =
+        "history-day";
+
+
+      const foodHTML =
+        dayMeals
+          .map(
+            meal => `
+              <div class="history-food">
+
+                <span>
+
+                  ${escapeHTML(
+                    meal.name
+                  )}
+
+                </span>
+
+                <span>
+
+                  ${Number(
+                    meal.calories
+                  ).toFixed(0)}
+                  kcal
+
+                </span>
+
+              </div>
+            `
+          )
+          .join("");
+
+
+      card.innerHTML = `
+        <div class="history-date">
+
+          <h3>
+            ${escapeHTML(date)}
+          </h3>
+
+
+          <div class="history-actions">
+
+            <span class="history-total">
+
+              ${calories.toFixed(0)}
+              kcal
+
+            </span>
+
+
+            <button
+              class="history-delete-button"
+              type="button"
+            >
+
+              刪除
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div class="history-macros">
+
+          P ${protein.toFixed(1)} g
+
+          · C ${carbs.toFixed(1)} g
+
+          · F ${fat.toFixed(1)} g
+
+        </div>
+
+
+        <div class="history-foods">
+
+          ${foodHTML}
+
+        </div>
+      `;
+
+
+      const deleteButton =
+        card.querySelector(
+          ".history-delete-button"
+        );
+
+
+      deleteButton.addEventListener(
+        "click",
+        function () {
+
+          deleteHistoryDay(
+            date
+          );
+
+        }
+      );
+
+
+      historyList.appendChild(
+        card
+      );
+
+    }
+  );
+
+}
+
+
+// =============================
+// 刪除整天
+// =============================
+
+function deleteHistoryDay(date) {
+
+  const confirmed =
+    confirm(
+      `確定要刪除 ${date} 的全部紀錄嗎？`
+    );
+
+
+  if (
+    !confirmed
+  ) {
+
+    return;
+
+  }
+
+
+  meals =
+    meals.filter(
+      meal =>
+        String(
+          meal.date
+        ) !==
+        String(
+          date
+        )
+    );
+
+
+  saveMeals();
+
+  renderMeals();
+
+  renderHistory();
+
+}
+
+
+// =============================
+// 今天 / 歷史
+// =============================
+
+todayTab.addEventListener(
+  "click",
+  function () {
+
+    todayPage.classList.remove(
+      "hidden"
+    );
+
+    historyPage.classList.add(
+      "hidden"
+    );
+
+    todayTab.classList.add(
+      "active"
+    );
+
+    historyTab.classList.remove(
+      "active"
+    );
+
+    addButton.style.display =
+      "block";
+
+  }
+);
+
+
+historyTab.addEventListener(
+  "click",
+  function () {
+
+    todayPage.classList.add(
+      "hidden"
+    );
+
+    historyPage.classList.remove(
+      "hidden"
+    );
+
+    todayTab.classList.remove(
+      "active"
+    );
+
+    historyTab.classList.add(
+      "active"
+    );
+
+    addButton.style.display =
+      "none";
+
+    renderHistory();
+
+  }
+);
+
+
+// =============================
+// 記憶 / 手動
+// =============================
+
+memoryModeTab.addEventListener(
+  "click",
+  showMemoryMode
+);
+
+
+manualModeTab.addEventListener(
+  "click",
+  showManualMode
+);
+
+
+// =============================
+// 新增食物
+// =============================
+
+addButton.addEventListener(
+  "click",
+  openPanel
+);
+
+
+closeButton.addEventListener(
+  "click",
+  closePanel
+);
+
+
+saveButton.addEventListener(
+  "click",
+  addMeal
+);
+
+
+// =============================
+// 目標設定
+// =============================
+
+editGoalButton.addEventListener(
+  "click",
+  openGoalPanel
+);
+
+
+closeGoalButton.addEventListener(
+  "click",
+  closeGoalPanel
+);
+
+
+saveGoalButton.addEventListener(
+  "click",
+  updateGoals
+);
+
+
+// =============================
+// 點背景關閉目前面板
+// =============================
+
+overlay.addEventListener(
+  "click",
+  closeAllPanels
+);
+
+
+// =============================
+// 初始化
+// =============================
+
+renderMeals();
+
+renderHistory();
+
+renderRememberedFoods();
+
+// =============================
+// PWA Service Worker
+// =============================
+
+if (
+  "serviceWorker" in navigator
+) {
+
+  window.addEventListener(
+    "load",
+    function () {
+
+      navigator
+        .serviceWorker
+        .register(
+          "./service-worker.js"
+        )
+        .then(registration => {
+
+          console.log(
+            "Service Worker 已啟用",
+            registration
+          );
+
+        })
+        .catch(error => {
+
+          console.error(
+            "Service Worker 啟用失敗",
+            error
+          );
+
+        });
+
+    }
+  );
+
+}

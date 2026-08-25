@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Food Log</title>
+  <link
+    rel="manifest"
+    href="manifest.json"
+  >
+
+  <meta
+    name="theme-color"
+    content="#34c759"
+  >
+
+  <meta
+    name="apple-mobile-web-app-capable"
+    content="yes"
+  >
+
+  <meta
+    name="apple-mobile-web-app-status-bar-style"
+    content="default"
+  >
+
+  <meta
+    name="apple-mobile-web-app-title"
+    content="Food Log"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    href="icons/icon-192.png"
+  >
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main class="container">
+
+    <nav class="tabs">
+
+      <button
+        id="todayTab"
+        class="tab-button active"
+      >
+        今天
+      </button>
+
+      <button
+        id="historyTab"
+        class="tab-button"
+      >
+        歷史
+      </button>
+
+    </nav>
+
+
+    <!-- 今天頁面 -->
+    <section id="todayPage">
+
+      <header>
+        <p class="date">今天</p>
+        <h1>Food Log</h1>
+      </header>
+
+
+      <section class="calorie-card">
+
+        <p>今日熱量</p>
+
+        <div class="calorie-number">
+
+          <span id="currentCalories">
+            0
+          </span>
+
+          <span class="goal">
+            / 2000 kcal
+          </span>
+
+        </div>
+
+
+        <div class="progress-background">
+
+          <div
+            id="calorieProgress"
+            class="progress-bar"
+          ></div>
+
+        </div>
+
+      </section>
+
+
+      <section class="macros">
+
+        <div class="macro">
+          <span>蛋白質</span>
+          <strong id="protein">0 g</strong>
+        </div>
+
+        <div class="macro">
+          <span>碳水</span>
+          <strong id="carbs">0 g</strong>
+        </div>
+
+        <div class="macro">
+          <span>脂肪</span>
+          <strong id="fat">0 g</strong>
+        </div>
+
+      </section>
+
+
+      <section class="meals">
+
+        <div class="section-title">
+          <h2>今天吃了什麼</h2>
+        </div>
+
+        <div
+          id="mealList"
+          class="meal-list"
+        ></div>
+
+      </section>
+
+    </section>
+
+
+    <!-- 歷史頁面 -->
+    <section
+      id="historyPage"
+      class="hidden"
+    >
+
+      <header>
+        <p class="date">紀錄</p>
+        <h1>歷史</h1>
+      </header>
+
+      <div
+        id="historyList"
+        class="history-list"
+      ></div>
+
+    </section>
+
+  </main>
+
+
+  <button
+    id="addButton"
+    class="add-button"
+  >
+    ＋ 新增食物
+  </button>
+
+
+  <div
+    id="overlay"
+    class="overlay"
+  ></div>
+
+
+  <section
+    id="addPanel"
+    class="add-panel"
+  >
+
+    <div class="panel-handle"></div>
+
+    <div class="panel-header">
+
+      <h2>新增食物</h2>
+
+      <button
+        id="closeButton"
+        class="close-button"
+      >
+        ✕
+      </button>
+
+    </div>
+    <div class="add-mode-tabs">
+
+      <button
+        id="memoryModeTab"
+        class="add-mode-tab active"
+        type="button"
+      >
+        記憶
+      </button>
+
+      <button
+        id="manualModeTab"
+        class="add-mode-tab"
+        type="button"
+      >
+        手動
+      </button>
+
+    </div>
+
+
+    <!-- 記憶分頁 -->
+    <section
+      id="memoryMode"
+      class="add-mode-content"
+    >
+
+      <div class="remembered-header">
+        <h3>常用 / 最近吃過</h3>
+        <span>點一下自動帶入</span>
+      </div>
+
+      <div
+        id="rememberedFoodList"
+        class="remembered-food-list"
+      ></div>
+
+    </section>
+
+
+    <!-- 手動分頁 -->
+    <section
+      id="manualMode"
+      class="add-mode-content hidden"
+    >
+
+      <div class="form-group">
+
+      <label for="foodName">
+        名稱
+      </label>
+
+      <input
+        id="foodName"
+        type="text"
+        placeholder="例如：雞胸便當"
+        autocomplete="off"
+      >
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label for="caloriesInput">
+        熱量
+      </label>
+
+      <div class="input-unit">
+
+        <input
+          id="caloriesInput"
+          type="number"
+          inputmode="decimal"
+          placeholder="0"
+        >
+
+        <span>kcal</span>
+
+      </div>
+
+    </div>
+
+
+    <div class="macro-input-grid">
+
+      <div class="form-group">
+
+        <label for="proteinInput">
+          蛋白質
+        </label>
+
+        <div class="input-unit">
+
+          <input
+            id="proteinInput"
+            type="number"
+            inputmode="decimal"
+            placeholder="0"
+          >
+
+          <span>g</span>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="carbsInput">
+          碳水
+        </label>
+
+        <div class="input-unit">
+
+          <input
+            id="carbsInput"
+            type="number"
+            inputmode="decimal"
+            placeholder="0"
+          >
+
+          <span>g</span>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="fatInput">
+          脂肪
+        </label>
+
+        <div class="input-unit">
+
+          <input
+            id="fatInput"
+            type="number"
+            inputmode="decimal"
+            placeholder="0"
+          >
+
+          <span>g</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <button
+      id="saveButton"
+      class="save-button"
+    >
+      加入今天
+    </button>
+
+    </section>
+
+
+  </section>
+
+
+  <script src="app.js"></script>
+
+</body>
+</html>
