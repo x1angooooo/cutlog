@@ -1,12 +1,12 @@
 {
-  "name": "Food Log",
-  "short_name": "Food Log",
+  "name": "Cutlog",
+  "short_name": "Cutlog",
   "description": "每日飲食與營養紀錄",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f5f7",
-  "theme_color": "#34c759",
+  "background_color": "#f6f5f2",
+  "theme_color": "#f6f5f2",
   "orientation": "portrait",
   "icons": [
     {

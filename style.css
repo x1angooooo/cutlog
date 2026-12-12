@@ -236,7 +236,15 @@ header h1 {
   white-space: nowrap;
 }
 
+.meal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.edit-meal-button,
 .delete-button {
+  min-height: 32px;
+  padding: 4px 2px;
   border: none;
 
   background: transparent;
@@ -244,6 +252,10 @@ header h1 {
   color: #ff3b30;
 
   cursor: pointer;
+}
+
+.edit-meal-button {
+  color: #206a37;
 }
 
 .add-button {
@@ -420,25 +432,20 @@ header h1 {
 }
 
 .remembered-food-list {
-  display: flex;
-
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-
-  overflow-x: auto;
-
+  max-height: 64vh;
+  max-height: 64dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding-bottom: 4px;
-
-  scrollbar-width: none;
-}
-
-.remembered-food-list::-webkit-scrollbar {
-  display: none;
 }
 
 .remembered-food-card {
   position: relative;
 
-  min-width: 155px;
+  min-width: 0;
 
   border: 1px solid #e4e4e8;
 
@@ -446,13 +453,11 @@ header h1 {
 
   background: #fafafa;
 
-  padding: 12px 38px 12px 12px;
+  padding: 10px;
 
   text-align: left;
 
   cursor: pointer;
-
-  flex: 0 0 auto;
 }
 
 .remembered-food-card:active {
@@ -465,6 +470,7 @@ header h1 {
   font-weight: 600;
 
   margin-bottom: 5px;
+  padding-right: 28px;
 
   overflow: hidden;
 
@@ -485,12 +491,8 @@ header h1 {
 
 .remembered-food-macros {
   display: block;
-
   font-size: 11px;
-
-  color: #999;
-
-  white-space: nowrap;
+  color: #717176;
 }
 
 .favorite-button {
@@ -524,6 +526,7 @@ header h1 {
 }
 
 .no-remembered-foods {
+  grid-column: 1 / -1;
   width: 100%;
 
   padding: 12px;
@@ -600,6 +603,32 @@ header h1 {
   border-color: #34c759;
 
   background: white;
+}
+
+.food-name-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.food-name-heading label {
+  margin-bottom: 0;
+}
+
+.paste-button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #b7d9c0;
+  border-radius: 8px;
+  background: transparent;
+  color: #206a37;
+  cursor: pointer;
+}
+
+#nutritionPasteFallback {
+  margin-top: 10px;
 }
 
 .form-group textarea {
@@ -827,6 +856,15 @@ header h1 {
     color: #b0b0b5;
   }
 
+  .edit-meal-button {
+    color: #8de5a2;
+  }
+
+  .paste-button {
+    border-color: #487957;
+    color: #8de5a2;
+  }
+
   .nutrient .over-limit,
   .import-feedback {
     color: #ff8c84;
@@ -903,7 +941,7 @@ header h1 {
   display: grid;
 
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+    1fr 1fr;
 
   gap: 6px;
 
@@ -941,6 +979,10 @@ header h1 {
     0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
+.add-mode-tabs.hidden {
+  display: none;
+}
+
 .add-mode-content {
   min-height: 0;
 }
@@ -970,41 +1012,266 @@ header h1 {
   }
 }
 
-#protein,
-#carbs,
-#fat {
+/* Cutlog 色彩與版面 */
+:root {
+  --page: #f6f5f2;
+  --surface: #fffefc;
+  --ink: #292824;
+  --muted: #66635e;
+  --rule: #dedbd5;
+  --soft: #eae8e3;
+
+
+  --action: #383632;
+  --on-action: #fffefc;
+  --error: #934e47;
+  color-scheme: light;
+}
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.container { max-width: 572px; }
+.masthead {
   display: flex;
-
-  flex-direction: column;
-
   align-items: center;
+  justify-content: space-between;
+  padding-bottom: 15px;
+  margin-bottom: 24px;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 32px/1 Georgia, serif;
+  letter-spacing: -1.5px;
+}
+/* 標題旁的冬青葉與莓果 */
+.holly {
+  --leaf: #667261;
+  --berry: #914b4b;
+  position: relative;
+  width: 34px;
+  height: 25px;
+  flex: none;
+  pointer-events: none;
+}
+.holly::before, .holly::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 8px;
+  width: 23px;
+  height: 12px;
+  background: var(--leaf);
+  clip-path: polygon(0 55%, 15% 32%, 14% 12%, 40% 23%, 51% 0, 64% 20%, 100% 8%, 82% 48%, 89% 61%, 65% 70%, 61% 95%, 40% 79%, 19% 88%);
+  transform-origin: left center;
+  transform: rotate(-9deg);
+}
+.holly::before { transform: rotate(-67deg) scale(.86); }
+.holly i {
+  position: absolute;
+  bottom: 3px;
+  left: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  z-index: 1;
+  background: var(--berry);
+  box-shadow: 4px -3px var(--berry), 5px 2px var(--berry);
+}
+@media (prefers-color-scheme: dark) {
+  .holly { --leaf: #97a18e; --berry: #c38580; }
+}
+.tabs, .add-mode-tabs {
+  margin-bottom: 0;
+  border-radius: 100px;
+  background: var(--soft);
+  gap: 2px;
+}
+.tab-button, .add-mode-tab {
+  padding: 7px 15px;
+  border-radius: 100px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.tab-button.active, .add-mode-tab.active {
+  color: var(--on-action);
+  background: var(--action);
+  box-shadow: none;
+}
+header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0; }
+header h1 { font-size: 25px; letter-spacing: -.045em; }
+.date { color: var(--muted); font-size: 13px; }
+.calorie-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 20px 0;
+  margin-bottom: 12px;
+  background: transparent;
+  border-radius: 0;
+}
+.calorie-card p { margin: 0; color: var(--muted); font-size: 13px; }
+.calorie-number { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0; }
+#currentCalories { font-size: clamp(42px, 10vw, 57px); font-weight: 500; line-height: 1.1; letter-spacing: -.055em; }
+.calorie-number .goal { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.calorie-card .edit-goal-button {
+  grid-column: 2; grid-row: 1; margin: 0; padding: 4px 0 4px 8px;
+  font-size: 12px; font-weight: 500; color: var(--muted);
+}
+.calorie-meter { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.calorie-meter::before, .nutrient-track, .macro-track {
+  display: block; height: 3px; border-radius: 2px;
+  background: linear-gradient(to right, var(--muted) var(--filled, 0%), var(--soft) 0);
+}
+.calorie-meter::before { content: ""; flex: 1; }
+.macros, .nutrient-row { gap: 0; background: var(--surface); border: 1px solid var(--rule); }
+.macros { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 0; border-radius: 12px 12px 0 0; }
+.macro, .nutrient { background: transparent; border-radius: 0; text-align: left; padding: 13px clamp(9px, 2.7vw, 18px); }
+.macro + .macro, .nutrient + .nutrient { border-inline-start: 1px solid var(--rule); }
+.macro span, .nutrient span { color: var(--muted); margin: 0; font-size: 13px; }
+.macro .macro-current { margin: 3px 0; font-size: clamp(21px,5vw,26px); font-weight: 550; letter-spacing: -.04em; color: var(--ink); }
+.macro-current small { font-size: 12px; font-weight: 450; }
+.macro .macro-goal, .nutrient small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.macro .macro-track { margin-top: 9px; }
+.nutrient-row { border-top: 0; border-radius: 0 0 12px 12px; margin-bottom: 24px; }
+.nutrient { min-width: 0; padding-block: 10px; }
+.nutrient-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 5px; }
+.nutrient strong { color: var(--ink); font-size: 15px; font-weight: 600; margin: 0; }
+.nutrient-track { margin: 6px 0 3px; height: 2px; }
+.macro .over-limit .macro-current,
+.nutrient .over-limit, .import-feedback, .delete-button, .history-delete-button { color: var(--error); }
+.section-title h2 { font-size: 19px; margin: 0 0 10px; }
+.meal-list { gap: 0; border-radius: 16px; overflow: hidden; }
+.meal-card, .empty, .history-day { background: var(--surface); }
+.meal-card { border: 1px solid var(--rule); border-bottom: none; border-radius: 0; gap: 8px; }
+.meal-card:first-child { border-radius: 16px 16px 0 0; }
+.meal-card:last-child { border-bottom: 1px solid var(--rule); border-radius: 0 0 16px 16px; }
+.meal-card:only-child { border-radius: 16px; }
+.meal-card > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.meal-right { gap: 2px; }
+.meal-right > span, .history-total { font-weight: 700; color: var(--ink); }
+.meal-actions button { font-size: 13px; }
+.meal-info, .history-macros, .empty, .remembered-header span, .remembered-food-kcal, .remembered-food-macros { color: var(--muted); }
+.add-button, .save-button { background: var(--action); color: var(--on-action); border-radius: 14px; }
+.add-button { max-width: 536px; box-shadow: none; }
+.add-panel, #goalPanel { max-width: 572px; background: var(--surface); color: var(--ink); }
+.add-mode-tabs { margin-bottom: 18px; }
+.panel-header h2 { font-size: 23px; letter-spacing: -.04em; }
+.close-button, .no-remembered-foods { background: var(--soft); color: var(--muted); }
+.form-group label, .input-unit span { color: var(--muted); }
+.form-group input, .form-group textarea, .remembered-food-card {
+  background: var(--page); color: var(--ink); border-color: var(--rule);
+}
+.form-group input:focus, .form-group textarea:focus { background: var(--surface); border-color: var(--action); }
+.paste-button, .edit-meal-button { color: var(--action); }
+.paste-button { border-color: var(--rule); background: var(--soft); border-radius: 100px; }
+.history-day { border: 1px solid var(--rule); }
+.history-foods { border-color: var(--rule); }
+.favorite-button.is-favorite { color: var(--action); }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
 
-  justify-content: center;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1b1a18;
+    --surface: #232220;
+    --ink: #eeede9;
+    --soft: #363431;
+    --muted: #c4c0b9;
+    --rule: #484540;
+
+    --action: #dfdbd3;
+    --on-action: #2c2a27;
+    --error: #e3a59e;
+    color-scheme: dark;
+  }
 }
 
-
-.macro-current {
-  font-size: 20px;
-
-  line-height: 1.1;
+/* 聖誕燈串與吊球 */
+.holiday-garland {
+  --wire: #88897c;
+  --gold: #bd9655;
+  --wine: #9d5655;
+  --spruce: #758474;
+  display: flex;
+  height: 40px;
+  margin: -18px 0 10px;
+  pointer-events: none;
 }
-
-
-.macro-line {
-  width: 42px;
-
-  height: 1px;
-
-  background: #aaa;
-
-  margin: 5px 0;
+.light-swag { position: relative; flex: 1; }
+.light-swag::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0 auto;
+  height: 13px;
+  border-bottom: 1px solid var(--wire);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
 }
-
-
-.macro-goal {
-  font-size: 13px;
-
-  color: #888;
-
-  font-weight: 500;
+.light-swag i, .light-swag b {
+  position: absolute;
+  width: 5px;
+  height: 8px;
+  border-radius: 40% 40% 55% 55%;
+  background: var(--gold);
+}
+.light-swag i::before, .light-swag b::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 1px;
+  height: 3px;
+  background: var(--wire);
+}
+.light-swag i:nth-child(1) { left: 7%; top: 6px; transform: rotate(12deg); }
+.light-swag i:nth-child(2) { left: 34%; top: 11px; background: var(--spruce); }
+.light-swag i:nth-child(3) { left: 62%; top: 11px; background: var(--wine); }
+.light-swag i:nth-child(4) { left: 88%; top: 7px; transform: rotate(-10deg); }
+.light-swag b {
+  left: 47%;
+  top: 18px;
+  width: 14px;
+  height: 15px;
+  border-radius: 50%;
+  background: linear-gradient(155deg,var(--wine) 41%,#d9bd95 42% 50%,var(--wine) 51%);
+}
+.light-swag b::before { width: 2px; height: 9px; }
+.light-swag:nth-child(2) b {
+  left: 72%;
+  top: 16px;
+  background: linear-gradient(30deg,var(--gold) 48%,#ebe0c6 49% 56%,var(--gold) 57%);
+}
+.section-title h2 { display: flex; align-items: center; gap: 8px; }
+.holiday-tree {
+  position: relative;
+  width: 22px;
+  height: 26px;
+  flex: none;
+  background: linear-gradient(#927958,#927958) center bottom / 3px 5px no-repeat;
+}
+.holiday-tree::before {
+  content: "";
+  position: absolute;
+  inset: 4px 1px 3px;
+  background: radial-gradient(circle at 38% 65%, #e7d3a4 1px, transparent 1.4px),
+              radial-gradient(circle at 62% 84%, #e7d3a4 1px, transparent 1.4px), #637767;
+  clip-path: polygon(50% 0,78% 40%,66% 38%,92% 70%,75% 67%,100% 100%,0 100%,24% 67%,8% 70%,35% 38%,22% 40%);
+}
+.holiday-tree::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3px);
+  top: 0;
+  width: 6px;
+  height: 6px;
+  background: #b79353;
+  clip-path: polygon(50% 0,62% 34%,100% 38%,72% 62%,80% 100%,50% 79%,19% 100%,28% 62%,0 38%,38% 34%);
+}
+@media (prefers-color-scheme: dark) {
+  .holiday-garland { --wire: #929489; --gold: #d0ae74; --wine: #bf7a75; --spruce: #9ba998; }
+  .holiday-tree::before { filter: brightness(1.25); }
 }
