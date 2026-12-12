@@ -90,8 +90,27 @@ const manualModeTab =
 const memoryMode =
   document.getElementById("memoryMode");
 
-const manualMode =
-  document.getElementById("manualMode");
+const manualMode = document.getElementById("manualMode");
+const importModeTab = document.getElementById("importModeTab");
+const importMode = document.getElementById("importMode");
+const nutritionJson = document.getElementById("nutritionJson");
+const importFeedback = document.getElementById("importFeedback");
+const importButton = document.getElementById("importButton");
+
+const addModes = [
+  [memoryModeTab, memoryMode],
+  [manualModeTab, manualMode],
+  [importModeTab, importMode]
+];
+
+const nutrientFields = [
+  ["calories", caloriesInput, "熱量"],
+  ["protein", proteinInput, "蛋白質"],
+  ["carbs", carbsInput, "碳水"],
+  ["fat", fatInput, "脂肪"],
+  ["fiber", fiberInput, "膳食纖維"],
+  ["sugar", sugarInput, "糖"]
+];
 
 
 // =============================
@@ -730,47 +749,51 @@ function getTodayMeals() {
 // 新增食物：記憶 / 手動
 // =============================
 
-function showMemoryMode() {
+function showAddMode(activeTab) {
+  for (const [tab, panel] of addModes) {
+    const active = tab === activeTab;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-pressed", String(active));
+    panel.classList.toggle("hidden", !active);
+  }
 
-  memoryMode.classList.remove(
-    "hidden"
-  );
-
-  manualMode.classList.add(
-    "hidden"
-  );
-
-  memoryModeTab.classList.add(
-    "active"
-  );
-
-  manualModeTab.classList.remove(
-    "active"
-  );
-
-  renderRememberedFoods();
-
+  if (activeTab === memoryModeTab) {
+    renderRememberedFoods();
+  }
 }
 
 
-function showManualMode() {
+function importNutrition() {
+  const source = nutritionJson.value.trim();
+  const fenced = source.match(/^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```$/i);
+  let food;
 
-  memoryMode.classList.add(
-    "hidden"
-  );
+  try {
+    food = JSON.parse(fenced ? fenced[1] : source);
+  } catch {
+    importFeedback.textContent = "請貼上完整的 JSON 營養資料。";
+    return;
+  }
 
-  manualMode.classList.remove(
-    "hidden"
-  );
+  if (!food || typeof food !== "object" || Array.isArray(food) ||
+      typeof food.name !== "string" || !food.name.trim()) {
+    importFeedback.textContent = "請貼上一筆含食物名稱的營養資料。";
+    return;
+  }
 
-  memoryModeTab.classList.remove(
-    "active"
-  );
+  for (const [key, , label] of nutrientFields) {
+    const value = food[key];
+    if (value !== null && (!Number.isFinite(value) || value < 0)) {
+      importFeedback.textContent = `${label}欄位須為 0 以上的數字，未知時請填 null。`;
+      return;
+    }
+  }
 
-  manualModeTab.classList.add(
-    "active"
-  );
-
+  populateFoodForm(food);
+  nutritionJson.value = "";
+  importFeedback.textContent = "";
+  showAddMode(manualModeTab);
+  manualModeTab.focus();
 }
 
 
@@ -782,7 +805,7 @@ function openPanel() {
 
   clearForm();
 
-  showMemoryMode();
+  showAddMode(memoryModeTab);
 
   addPanel.classList.add(
     "active"
@@ -838,25 +861,23 @@ function closeAllPanels() {
 
 
 function clearForm() {
+  populateFoodForm({});
+  nutritionJson.value = "";
+  importFeedback.textContent = "";
+}
 
-  foodName.value =
-    "";
 
-  caloriesInput.value =
-    "";
+function populateFoodForm(food) {
+  foodName.value = food.name?.trim() ?? "";
 
-  proteinInput.value =
-    "";
+  for (const [key, input] of nutrientFields) {
+    input.value = food[key] ?? "";
+  }
+}
 
-  carbsInput.value =
-    "";
 
-  fatInput.value =
-    "";
-
-  fiberInput.value = "";
-  sugarInput.value = "";
-
+function formatFoodValue(value, decimals) {
+  return value == null ? "—" : Number(value).toFixed(decimals);
 }
 
 
@@ -886,20 +907,9 @@ function rememberFood(meal) {
     existingFood.name =
       meal.name;
 
-    existingFood.calories =
-      meal.calories;
-
-    existingFood.protein =
-      meal.protein;
-
-    existingFood.carbs =
-      meal.carbs;
-
-    existingFood.fat =
-      meal.fat;
-
-    existingFood.fiber = meal.fiber ?? existingFood.fiber;
-    existingFood.sugar = meal.sugar ?? existingFood.sugar;
+    for (const [key] of nutrientFields) {
+      existingFood[key] = meal[key] ?? existingFood[key];
+    }
 
     existingFood.lastUsed =
       Date.now();
@@ -1041,9 +1051,7 @@ function renderRememberedFoods() {
 
         <span class="remembered-food-kcal">
 
-          ${Number(
-            food.calories
-          ).toFixed(0)}
+          ${formatFoodValue(food.calories, 0)}
           kcal
 
         </span>
@@ -1051,17 +1059,11 @@ function renderRememberedFoods() {
 
         <span class="remembered-food-macros">
 
-          P ${Number(
-            food.protein
-          ).toFixed(1)}
+          P ${formatFoodValue(food.protein, 1)}
 
-          · C ${Number(
-            food.carbs
-          ).toFixed(1)}
+          · C ${formatFoodValue(food.carbs, 1)}
 
-          · F ${Number(
-            food.fat
-          ).toFixed(1)}
+          · F ${formatFoodValue(food.fat, 1)}
 
         </span>
 
@@ -1132,24 +1134,7 @@ function renderRememberedFoods() {
 
 function fillFoodForm(food) {
 
-  foodName.value =
-    food.name;
-
-  caloriesInput.value =
-    food.calories;
-
-  proteinInput.value =
-    food.protein;
-
-  carbsInput.value =
-    food.carbs;
-
-  fatInput.value =
-    food.fat;
-
-  fiberInput.value = food.fiber ?? "";
-  sugarInput.value = food.sugar ?? "";
-
+  populateFoodForm(food);
 
   food.lastUsed =
     Date.now();
@@ -1158,7 +1143,7 @@ function fillFoodForm(food) {
 
   renderRememberedFoods();
 
-  showManualMode();
+  showAddMode(manualModeTab);
 
 }
 
@@ -1244,17 +1229,11 @@ function renderMeals() {
 
             <div class="meal-info">
 
-              P ${Number(
-                meal.protein
-              ).toFixed(1)} g
+              P ${formatFoodValue(meal.protein, 1)} g
 
-              · C ${Number(
-                meal.carbs
-              ).toFixed(1)} g
+              · C ${formatFoodValue(meal.carbs, 1)} g
 
-              · F ${Number(
-                meal.fat
-              ).toFixed(1)} g
+              · F ${formatFoodValue(meal.fat, 1)} g
 
             </div>
 
@@ -1267,9 +1246,7 @@ function renderMeals() {
 
             <span>
 
-              ${Number(
-                meal.calories
-              ).toFixed(0)}
+              ${formatFoodValue(meal.calories, 0)}
               kcal
 
             </span>
@@ -1452,32 +1429,12 @@ function addMeal() {
     date:
       getTodayDate(),
 
-    name,
-
-    calories:
-      getNumber(
-        caloriesInput
-      ),
-
-    protein:
-      getNumber(
-        proteinInput
-      ),
-
-    carbs:
-      getNumber(
-        carbsInput
-      ),
-
-    fat:
-      getNumber(
-        fatInput
-      ),
-
-    fiber: fiberInput.value === "" ? null : fiberInput.valueAsNumber,
-    sugar: sugarInput.value === "" ? null : sugarInput.valueAsNumber
-
+    name
   };
+
+  for (const [key, input] of nutrientFields) {
+    meal[key] = input.value === "" ? null : input.valueAsNumber;
+  }
 
 
   meals.push(
@@ -1625,9 +1582,7 @@ function renderHistory() {
 
                 <span>
 
-                  ${Number(
-                    meal.calories
-                  ).toFixed(0)}
+                  ${formatFoodValue(meal.calories, 0)}
                   kcal
 
                 </span>
@@ -1825,16 +1780,14 @@ historyTab.addEventListener(
 // 記憶 / 手動
 // =============================
 
-memoryModeTab.addEventListener(
-  "click",
-  showMemoryMode
-);
+for (const [tab] of addModes) {
+  tab.addEventListener("click", () => showAddMode(tab));
+}
 
-
-manualModeTab.addEventListener(
-  "click",
-  showManualMode
-);
+importButton.addEventListener("click", importNutrition);
+nutritionJson.addEventListener("input", () => {
+  importFeedback.textContent = "";
+});
 
 
 // =============================
