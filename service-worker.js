@@ -1,11 +1,11 @@
 const CACHE_NAME =
-  "food-log-v4";
+  "food-log-v6";
 
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=4",
-  "./app.js?v=4",
+  "./style.css?v=6",
+  "./app.js?v=6",
   "./manifest.json"
 ];
 

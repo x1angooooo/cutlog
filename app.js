@@ -91,17 +91,20 @@ const memoryMode =
   document.getElementById("memoryMode");
 
 const manualMode = document.getElementById("manualMode");
-const importModeTab = document.getElementById("importModeTab");
-const importMode = document.getElementById("importMode");
+const nutritionPasteFallback = document.getElementById("nutritionPasteFallback");
 const nutritionJson = document.getElementById("nutritionJson");
 const importFeedback = document.getElementById("importFeedback");
 const importButton = document.getElementById("importButton");
 
 const addModes = [
   [memoryModeTab, memoryMode],
-  [manualModeTab, manualMode],
-  [importModeTab, importMode]
+  [manualModeTab, manualMode]
 ];
+
+const foodPanelTitle = document.getElementById("foodPanelTitle");
+const addModeTabs = document.getElementById("addModeTabs");
+
+let editingMealId = null;
 
 const nutrientFields = [
   ["calories", caloriesInput, "熱量"],
@@ -763,8 +766,44 @@ function showAddMode(activeTab) {
 }
 
 
-function importNutrition() {
-  const source = nutritionJson.value.trim();
+function setPasteFallback(visible) {
+  nutritionPasteFallback.classList.toggle("hidden", !visible);
+  importButton.setAttribute("aria-expanded", String(visible));
+}
+
+
+async function pasteNutrition() {
+  if (!nutritionPasteFallback.classList.contains("hidden")) {
+    importNutrition(nutritionJson.value);
+    return;
+  }
+
+  let clipboardText = "";
+  importButton.disabled = true;
+  try {
+    clipboardText = await navigator.clipboard?.readText() ?? "";
+  } catch {
+    // Some browsers restrict programmatic clipboard reads.
+  } finally {
+    importButton.disabled = false;
+  }
+
+  if (!addPanel.classList.contains("active") || manualMode.classList.contains("hidden")) {
+    return;
+  }
+
+  if (clipboardText.trim() && importNutrition(clipboardText)) {
+    return;
+  }
+
+  nutritionJson.value = clipboardText;
+  setPasteFallback(true);
+  nutritionJson.focus();
+}
+
+
+function importNutrition(input) {
+  const source = input.trim();
   const fenced = source.match(/^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```$/i);
   let food;
 
@@ -772,28 +811,29 @@ function importNutrition() {
     food = JSON.parse(fenced ? fenced[1] : source);
   } catch {
     importFeedback.textContent = "請貼上完整的 JSON 營養資料。";
-    return;
+    return false;
   }
 
   if (!food || typeof food !== "object" || Array.isArray(food) ||
       typeof food.name !== "string" || !food.name.trim()) {
     importFeedback.textContent = "請貼上一筆含食物名稱的營養資料。";
-    return;
+    return false;
   }
 
   for (const [key, , label] of nutrientFields) {
     const value = food[key];
     if (value !== null && (!Number.isFinite(value) || value < 0)) {
       importFeedback.textContent = `${label}欄位須為 0 以上的數字，未知時請填 null。`;
-      return;
+      return false;
     }
   }
 
   populateFoodForm(food);
   nutritionJson.value = "";
   importFeedback.textContent = "";
-  showAddMode(manualModeTab);
-  manualModeTab.focus();
+  setPasteFallback(false);
+  importButton.focus();
+  return true;
 }
 
 
@@ -801,11 +841,21 @@ function importNutrition() {
 // 新增食物面板
 // =============================
 
-function openPanel() {
+function openPanel(meal = null) {
 
   clearForm();
 
-  showAddMode(memoryModeTab);
+  editingMealId = meal?.id ?? null;
+  addModeTabs.classList.toggle("hidden", meal !== null);
+  foodPanelTitle.textContent = meal ? "編輯食物" : "新增食物";
+  saveButton.textContent = meal ? "儲存修改" : "加入今天";
+
+  if (meal) {
+    populateFoodForm(meal);
+    showAddMode(manualModeTab);
+  } else {
+    showAddMode(memoryModeTab);
+  }
 
   addPanel.classList.add(
     "active"
@@ -824,6 +874,8 @@ function openPanel() {
 
 function closePanel() {
 
+  editingMealId = null;
+
   addPanel.classList.remove(
     "active"
   );
@@ -841,21 +893,8 @@ function closePanel() {
 
 function closeAllPanels() {
 
-  addPanel.classList.remove(
-    "active"
-  );
-
-  goalPanel.classList.remove(
-    "active"
-  );
-
-  overlay.classList.remove(
-    "active"
-  );
-
-  document.body.classList.remove(
-    "panel-open"
-  );
+  closePanel();
+  goalPanel.classList.remove("active");
 
 }
 
@@ -864,6 +903,7 @@ function clearForm() {
   populateFoodForm({});
   nutritionJson.value = "";
   importFeedback.textContent = "";
+  setPasteFallback(false);
 }
 
 
@@ -1252,18 +1292,18 @@ function renderMeals() {
             </span>
 
 
-            <button
-              class="delete-button"
-              type="button"
-            >
-
-              刪除
-
-            </button>
+            <div class="meal-actions">
+              <button class="edit-meal-button" type="button">編輯</button>
+              <button class="delete-button" type="button">刪除</button>
+            </div>
 
           </div>
         `;
 
+
+        card.querySelector(".edit-meal-button").addEventListener("click", () => {
+          openPanel(meal);
+        });
 
         const deleteButton =
           card.querySelector(
@@ -1311,9 +1351,19 @@ function updateSummary() {
   const sugarTotal = Number((sugar ?? 0).toFixed(2));
   const sugarOverLimit = sugarTotal > SUGAR_LIMIT;
 
-  fiberSummary.textContent = `${nutrientFormat.format(fiber ?? 0)} / ${fiberGoal} g`;
-  sugarSummary.textContent =
-    `${nutrientFormat.format(sugarTotal)} / ≤${SUGAR_LIMIT} g${sugarOverLimit ? " 超標" : ""}`;
+  for (const [summary, key, amount, limit, caption] of [
+    [fiberSummary, "fiber", fiber ?? 0, fiberGoal, "目標"],
+    [sugarSummary, "sugar", sugarTotal, SUGAR_LIMIT, "上限"]
+  ]) {
+    summary.textContent = `${nutrientFormat.format(amount)} g`;
+    const track = document.getElementById(key + "Track");
+    const percent = limit > 0 ? Math.min(100, Math.max(0, amount / limit * 100)) : 0;
+    track.style.setProperty("--filled", percent + "%");
+    document.getElementById(key + "Limit").textContent = `${caption} ${limit} g`;
+  }
+  if (sugarOverLimit) {
+    document.getElementById("sugarLimit").textContent += " · 已超標";
+  }
   sugarSummary.classList.toggle("over-limit", sugarOverLimit);
 
   currentCalories.textContent =
@@ -1323,73 +1373,34 @@ function updateSummary() {
   calorieGoalText.textContent =
     `/ ${goals.calories} kcal`;
   
-  proteinElement.innerHTML = `
-    <span class="macro-current">
-      ${protein.toFixed(1)}
-    </span>
-  
-    <span class="macro-line"></span>
-  
-    <span class="macro-goal">
-      ${goals.protein} g
-    </span>
-  `;
-  
-  carbsElement.innerHTML = `
-    <span class="macro-current">
-      ${carbs.toFixed(1)}
-    </span>
-  
-    <span class="macro-line"></span>
-  
-    <span class="macro-goal">
-      ${goals.carbs} g
-    </span>
-  `;
-  
-  fatElement.innerHTML = `
-    <span class="macro-current">
-      ${fat.toFixed(1)}
-    </span>
-  
-    <span class="macro-line"></span>
-  
-    <span class="macro-goal">
-      ${goals.fat} g
-    </span>
-  `;
+  const dailyFat = Number(fat.toFixed(2));
+  fatElement.classList.toggle("over-limit", dailyFat > goals.fat);
 
-
-
-
-  let progress =
-    0;
-
-
-  if (
-    goals.calories > 0
-  ) {
-
-    progress =
-      calories /
-      goals.calories *
-      100;
-
+  for (const [element, amount, goal] of [
+    [proteinElement, protein, goals.protein],
+    [carbsElement, carbs, goals.carbs],
+    [fatElement, fat, goals.fat]
+  ]) {
+    const ratio = goal > 0 ? Math.min(100, Math.max(0, amount / goal * 100)) : 0;
+    const displayAmount = element === fatElement && dailyFat !== Number(fat.toFixed(1))
+      ? dailyFat.toFixed(2)
+      : amount.toFixed(1);
+    element.innerHTML = `
+      <span class="macro-current">${displayAmount}<small> g</small></span>
+      <span class="macro-goal">目標 ${Number(goal)} g</span>
+      <span class="macro-track" aria-hidden="true"></span>`;
+    element.style.setProperty("--filled", ratio + "%");
   }
 
-
-  if (
-    progress > 100
-  ) {
-
-    progress =
-      100;
-
-  }
-
-
-  calorieProgress.style.width =
-    progress + "%";
+  const percent = goals.calories > 0 ? Math.round(calories / goals.calories * 100) : 0;
+  calorieProgress.style.setProperty("--filled", Math.max(0, Math.min(percent, 100)) + "%");
+  document.getElementById("caloriePercent").textContent = percent + "%";
+  calorieProgress.setAttribute("aria-label", `已攝取每日熱量目標的 ${percent}%`);
+  const day = document.getElementById("summaryDate");
+  day.dateTime = getTodayDate();
+  day.textContent = new Intl.DateTimeFormat("zh-TW", {
+    month: "long", day: "numeric", weekday: "short"
+  }).format(new Date());
 
 }
 
@@ -1398,7 +1409,7 @@ function updateSummary() {
 // 新增飲食
 // =============================
 
-function addMeal() {
+function saveMeal() {
 
   const name =
     foodName.value.trim();
@@ -1421,31 +1432,28 @@ function addMeal() {
     return;
   }
 
-  const meal = {
-
-    id:
-      createId(),
-
-    date:
-      getTodayDate(),
-
-    name
-  };
+  const updatedFood = { name };
 
   for (const [key, input] of nutrientFields) {
-    meal[key] = input.value === "" ? null : input.valueAsNumber;
+    updatedFood[key] = input.value === "" ? null : input.valueAsNumber;
   }
 
+  if (editingMealId === null) {
+    const meal = { id: createId(), date: getTodayDate(), ...updatedFood };
+    meals.push(meal);
+    saveMeals();
+    rememberFood(meal);
+  } else {
+    const index = meals.findIndex(meal => meal.id === editingMealId);
+    if (index === -1) {
+      alert("這筆紀錄已刪除。");
+      closePanel();
+      return;
+    }
 
-  meals.push(
-    meal
-  );
-
-  saveMeals();
-
-  rememberFood(
-    meal
-  );
+    meals[index] = { ...meals[index], ...updatedFood };
+    saveMeals();
+  }
 
   renderMeals();
 
@@ -1784,7 +1792,15 @@ for (const [tab] of addModes) {
   tab.addEventListener("click", () => showAddMode(tab));
 }
 
-importButton.addEventListener("click", importNutrition);
+importButton.addEventListener("click", pasteNutrition);
+nutritionJson.addEventListener("paste", event => {
+  const pastedText = event.clipboardData?.getData("text/plain");
+  if (pastedText) {
+    event.preventDefault();
+    nutritionJson.value = pastedText;
+    importNutrition(pastedText);
+  }
+});
 nutritionJson.addEventListener("input", () => {
   importFeedback.textContent = "";
 });
@@ -1794,10 +1810,7 @@ nutritionJson.addEventListener("input", () => {
 // 新增食物
 // =============================
 
-addButton.addEventListener(
-  "click",
-  openPanel
-);
+addButton.addEventListener("click", () => openPanel());
 
 
 closeButton.addEventListener(
@@ -1808,7 +1821,7 @@ closeButton.addEventListener(
 
 saveButton.addEventListener(
   "click",
-  addMeal
+  saveMeal
 );
 
 
