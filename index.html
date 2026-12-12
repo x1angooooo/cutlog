@@ -38,7 +38,7 @@
     rel="apple-touch-icon"
     href="icons/icon-192.png"
   >
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 
 <body>
@@ -75,15 +75,15 @@
     <!-- 今天頁面 -->
     <section id="todayPage">
 
-      <header>
-        <h1>今日總覽</h1>
-        <time id="summaryDate" class="date"></time>
-      </header>
+      <div class="log-date">
+        <label for="logDate">紀錄日期</label>
+        <input type="date" id="logDate">
+      </div>
 
 
       <section class="calorie-card">
 
-        <p>今日熱量</p>
+        <p id="calorieLabel">今日熱量</p>
 
         <div class="calorie-number">
 
@@ -149,7 +149,11 @@
       <section class="meals">
 
         <div class="section-title">
-          <h2><span class="holiday-tree" aria-hidden="true"></span>今天吃了什麼</h2>
+          <h2><span class="holiday-tree" aria-hidden="true"></span><span id="mealHeading">今天吃了什麼</span></h2>
+          <button type="button" id="addButton" class="meal-add" aria-label="新增食物">
+            <span class="sleeping-cat" aria-hidden="true"><i></i><b></b></span>
+            <span class="plus" aria-hidden="true"></span>
+          </button>
         </div>
 
         <div
@@ -182,12 +186,6 @@
   </main>
 
 
-  <button
-    id="addButton"
-    class="add-button"
-  >
-    ＋ 新增食物
-  </button>
 
 
   <div
@@ -435,7 +433,7 @@
   </section>
 
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 
 </body>
 </html>
