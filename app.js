@@ -16,6 +16,18 @@ const historyList =
 const addButton =
   document.getElementById("addButton");
 
+const logDate = document.getElementById("logDate");
+let selectedDate = getTodayDate();
+logDate.value = selectedDate;
+
+function selectLogDate(date) {
+  selectedDate = date || getTodayDate();
+  logDate.value = selectedDate;
+  renderMeals();
+}
+
+logDate.addEventListener("change", () => selectLogDate(logDate.value));
+
 const closeButton =
   document.getElementById("closeButton");
 
@@ -735,16 +747,8 @@ function updateGoals() {
 // 今天的飲食
 // =============================
 
-function getTodayMeals() {
-
-  const today =
-    getTodayDate();
-
-  return meals.filter(
-    meal =>
-      meal.date === today
-  );
-
+function getSelectedMeals() {
+  return meals.filter(meal => meal.date === selectedDate);
 }
 
 
@@ -848,7 +852,7 @@ function openPanel(meal = null) {
   editingMealId = meal?.id ?? null;
   addModeTabs.classList.toggle("hidden", meal !== null);
   foodPanelTitle.textContent = meal ? "編輯食物" : "新增食物";
-  saveButton.textContent = meal ? "儲存修改" : "加入今天";
+  saveButton.textContent = meal ? "儲存修改" : `加入 ${selectedDate.slice(5).replace("-", "/")}`;
 
   if (meal) {
     populateFoodForm(meal);
@@ -1223,25 +1227,25 @@ function renderMeals() {
   mealList.innerHTML =
     "";
 
-  const todayMeals =
-    getTodayMeals();
+  const selectedMeals =
+    getSelectedMeals();
 
 
   if (
-    todayMeals.length === 0
+    selectedMeals.length === 0
   ) {
 
     mealList.innerHTML = `
       <div class="empty">
 
-        今天還沒有紀錄
+        這天還沒有紀錄
 
       </div>
     `;
 
   } else {
 
-    todayMeals.forEach(
+    selectedMeals.forEach(
       meal => {
 
         const card =
@@ -1345,7 +1349,7 @@ function renderMeals() {
 function updateSummary() {
 
   const { calories, protein, carbs, fat, fiber, sugar } =
-    getNutritionTotals(getTodayMeals());
+    getNutritionTotals(getSelectedMeals());
 
   const fiberGoal = Math.round(goals.calories * FIBER_PER_1000_KCAL / 1000);
   const sugarTotal = Number((sugar ?? 0).toFixed(2));
@@ -1396,11 +1400,9 @@ function updateSummary() {
   calorieProgress.style.setProperty("--filled", Math.max(0, Math.min(percent, 100)) + "%");
   document.getElementById("caloriePercent").textContent = percent + "%";
   calorieProgress.setAttribute("aria-label", `已攝取每日熱量目標的 ${percent}%`);
-  const day = document.getElementById("summaryDate");
-  day.dateTime = getTodayDate();
-  day.textContent = new Intl.DateTimeFormat("zh-TW", {
-    month: "long", day: "numeric", weekday: "short"
-  }).format(new Date());
+  const isToday = selectedDate === getTodayDate();
+  document.getElementById("mealHeading").textContent = isToday ? "今天吃了什麼" : "這天吃了什麼";
+  document.getElementById("calorieLabel").textContent = isToday ? "今日熱量" : "當日熱量";
 
 }
 
@@ -1439,7 +1441,7 @@ function saveMeal() {
   }
 
   if (editingMealId === null) {
-    const meal = { id: createId(), date: getTodayDate(), ...updatedFood };
+    const meal = { id: createId(), date: selectedDate, ...updatedFood };
     meals.push(meal);
     saveMeals();
     rememberFood(meal);
@@ -1748,8 +1750,7 @@ todayTab.addEventListener(
       "active"
     );
 
-    addButton.style.display =
-      "block";
+    selectLogDate(getTodayDate());
 
   }
 );
@@ -1774,9 +1775,6 @@ historyTab.addEventListener(
     historyTab.classList.add(
       "active"
     );
-
-    addButton.style.display =
-      "none";
 
     renderHistory();
 
