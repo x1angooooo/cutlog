@@ -116,7 +116,39 @@ header h1 {
 
   gap: 10px;
 
-  margin-bottom: 30px;
+  margin-bottom: 8px;
+}
+
+.nutrient-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.nutrient {
+  background: white;
+  border-radius: 12px;
+  padding: 7px 4px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.nutrient span,
+.nutrient strong {
+  display: block;
+}
+
+.nutrient span {
+  color: #666;
+}
+
+.nutrient strong {
+  margin-top: 2px;
+}
+
+.nutrient .over-limit {
+  color: #b3261e;
 }
 
 .macro {
@@ -598,6 +630,10 @@ header h1 {
   gap: 10px;
 }
 
+.nutrient-input-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .save-button {
   width: 100%;
 
@@ -761,11 +797,20 @@ header h1 {
 
   .calorie-card,
   .macro,
+  .nutrient,
   .empty,
   .meal-card,
   .add-panel,
   .history-day {
     background: #2c2c2e;
+  }
+
+  .nutrient span {
+    color: #b0b0b5;
+  }
+
+  .nutrient .over-limit {
+    color: #ff8c84;
   }
 
   .progress-background {

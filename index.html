@@ -38,7 +38,7 @@
     rel="apple-touch-icon"
     href="icons/icon-192.png"
   >
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 
 <body>
@@ -119,6 +119,19 @@
           <strong id="fat">0 g</strong>
         </div>
 
+      </section>
+
+
+      <section class="nutrient-row" aria-label="膳食纖維與糖">
+        <div class="nutrient">
+          <span>膳食纖維</span>
+          <strong id="fiberSummary"></strong>
+        </div>
+
+        <div class="nutrient">
+          <span>糖</span>
+          <strong id="sugarSummary"></strong>
+        </div>
       </section>
 
 
@@ -346,6 +359,41 @@
     </div>
 
 
+    <div class="macro-input-grid nutrient-input-grid">
+      <div class="form-group">
+        <label for="fiberInput">膳食纖維</label>
+
+        <div class="input-unit">
+          <input
+            id="fiberInput"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            placeholder="選填"
+          >
+          <span>g</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="sugarInput">糖</label>
+
+        <div class="input-unit">
+          <input
+            id="sugarInput"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            placeholder="選填"
+          >
+          <span>g</span>
+        </div>
+      </div>
+    </div>
+
+
     <button
       id="saveButton"
       class="save-button"
@@ -359,7 +407,7 @@
   </section>
 
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 
 </body>
 </html>

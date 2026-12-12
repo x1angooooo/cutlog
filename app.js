@@ -43,6 +43,15 @@ const carbsElement =
 const fatElement =
   document.getElementById("fat");
 
+const fiberSummary = document.getElementById("fiberSummary");
+const sugarSummary = document.getElementById("sugarSummary");
+
+const FIBER_PER_1000_KCAL = 14;
+const SUGAR_LIMIT = 25;
+const nutrientFormat = new Intl.NumberFormat("zh-TW", {
+  maximumFractionDigits: 2
+});
+
 const calorieProgress =
   document.getElementById("calorieProgress");
 
@@ -65,6 +74,9 @@ const carbsInput =
 
 const fatInput =
   document.getElementById("fatInput");
+
+const fiberInput = document.getElementById("fiberInput");
+const sugarInput = document.getElementById("sugarInput");
 
 const rememberedFoodList =
   document.getElementById("rememberedFoodList");
@@ -484,6 +496,46 @@ function getNumber(input) {
 }
 
 
+function getNutritionTotals(entries) {
+  const totals = {
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fat: 0,
+    fiber: null,
+    sugar: null
+  };
+
+  for (const entry of entries) {
+    totals.calories += Number(entry.calories) || 0;
+    totals.protein += Number(entry.protein) || 0;
+    totals.carbs += Number(entry.carbs) || 0;
+    totals.fat += Number(entry.fat) || 0;
+
+    if (Number.isFinite(entry.fiber)) {
+      totals.fiber = (totals.fiber ?? 0) + entry.fiber;
+    }
+
+    if (Number.isFinite(entry.sugar)) {
+      totals.sugar = (totals.sugar ?? 0) + entry.sugar;
+    }
+  }
+
+  return totals;
+}
+
+
+function formatNutrientDetails({ fiber, sugar }) {
+  if (fiber == null && sugar == null) {
+    return "";
+  }
+
+  const fiberText = fiber == null ? "—" : `${nutrientFormat.format(fiber)} g`;
+  const sugarText = sugar == null ? "—" : `${nutrientFormat.format(sugar)} g`;
+  return `膳食纖維 ${fiberText} · 糖 ${sugarText}`;
+}
+
+
 function escapeHTML(value) {
 
   return String(value)
@@ -802,6 +854,9 @@ function clearForm() {
   fatInput.value =
     "";
 
+  fiberInput.value = "";
+  sugarInput.value = "";
+
 }
 
 
@@ -843,6 +898,9 @@ function rememberFood(meal) {
     existingFood.fat =
       meal.fat;
 
+    existingFood.fiber = meal.fiber ?? existingFood.fiber;
+    existingFood.sugar = meal.sugar ?? existingFood.sugar;
+
     existingFood.lastUsed =
       Date.now();
 
@@ -867,6 +925,9 @@ function rememberFood(meal) {
 
       fat:
         meal.fat,
+
+      fiber: meal.fiber,
+      sugar: meal.sugar,
 
       favorite:
         false,
@@ -1086,6 +1147,9 @@ function fillFoodForm(food) {
   fatInput.value =
     food.fat;
 
+  fiberInput.value = food.fiber ?? "";
+  sugarInput.value = food.sugar ?? "";
+
 
   food.lastUsed =
     Date.now();
@@ -1163,6 +1227,8 @@ function renderMeals() {
         card.className =
           "meal-card";
 
+        const nutrientDetails = formatNutrientDetails(meal);
+
 
         card.innerHTML = `
           <div>
@@ -1191,6 +1257,8 @@ function renderMeals() {
               ).toFixed(1)} g
 
             </div>
+
+            ${nutrientDetails ? `<div class="meal-info">${nutrientDetails}</div>` : ""}
 
           </div>
 
@@ -1259,48 +1327,17 @@ function renderMeals() {
 
 function updateSummary() {
 
-  const todayMeals =
-    getTodayMeals();
+  const { calories, protein, carbs, fat, fiber, sugar } =
+    getNutritionTotals(getTodayMeals());
 
-  let calories =
-    0;
+  const fiberGoal = Math.round(goals.calories * FIBER_PER_1000_KCAL / 1000);
+  const sugarTotal = Number((sugar ?? 0).toFixed(2));
+  const sugarOverLimit = sugarTotal > SUGAR_LIMIT;
 
-  let protein =
-    0;
-
-  let carbs =
-    0;
-
-  let fat =
-    0;
-
-
-  todayMeals.forEach(
-    meal => {
-
-      calories +=
-        Number(
-          meal.calories
-        ) || 0;
-
-      protein +=
-        Number(
-          meal.protein
-        ) || 0;
-
-      carbs +=
-        Number(
-          meal.carbs
-        ) || 0;
-
-      fat +=
-        Number(
-          meal.fat
-        ) || 0;
-
-    }
-  );
-
+  fiberSummary.textContent = `${nutrientFormat.format(fiber ?? 0)} / ${fiberGoal} g`;
+  sugarSummary.textContent =
+    `${nutrientFormat.format(sugarTotal)} / ≤${SUGAR_LIMIT} g${sugarOverLimit ? " 超標" : ""}`;
+  sugarSummary.classList.toggle("over-limit", sugarOverLimit);
 
   currentCalories.textContent =
     calories.toFixed(0);
@@ -1403,6 +1440,10 @@ function addMeal() {
   }
 
 
+  if (!fiberInput.reportValidity() || !sugarInput.reportValidity()) {
+    return;
+  }
+
   const meal = {
 
     id:
@@ -1431,7 +1472,10 @@ function addMeal() {
     fat:
       getNumber(
         fatInput
-      )
+      ),
+
+    fiber: fiberInput.value === "" ? null : fiberInput.valueAsNumber,
+    sugar: sugarInput.value === "" ? null : sugarInput.valueAsNumber
 
   };
 
@@ -1551,44 +1595,9 @@ function renderHistory() {
       const dayMeals =
         grouped[date];
 
-      let calories =
-        0;
-
-      let protein =
-        0;
-
-      let carbs =
-        0;
-
-      let fat =
-        0;
-
-
-      dayMeals.forEach(
-        meal => {
-
-          calories +=
-            Number(
-              meal.calories
-            ) || 0;
-
-          protein +=
-            Number(
-              meal.protein
-            ) || 0;
-
-          carbs +=
-            Number(
-              meal.carbs
-            ) || 0;
-
-          fat +=
-            Number(
-              meal.fat
-            ) || 0;
-
-        }
-      );
+      const totals = getNutritionTotals(dayMeals);
+      const { calories, protein, carbs, fat } = totals;
+      const nutrientDetails = formatNutrientDetails(totals);
 
 
       const card =
@@ -1671,6 +1680,8 @@ function renderHistory() {
 
         </div>
 
+
+        ${nutrientDetails ? `<div class="meal-info">${nutrientDetails}</div>` : ""}
 
         <div class="history-foods">
 
