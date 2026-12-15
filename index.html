@@ -38,7 +38,7 @@
     rel="apple-touch-icon"
     href="icons/icon-192.png"
   >
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 
 <body>
@@ -125,23 +125,21 @@
       </section>
 
 
-      <section class="nutrient-row" aria-label="膳食纖維與糖">
+      <section class="nutrient-row" aria-label="膳食纖維、糖與鈉">
         <div class="nutrient">
-          <div class="nutrient-heading">
-            <span>膳食纖維</span>
-            <strong id="fiberSummary"></strong>
-          </div>
-          <div class="nutrient-track" id="fiberTrack" aria-hidden="true"></div>
+          <span>膳食纖維</span>
+          <strong id="fiberSummary"></strong>
           <small id="fiberLimit">目標</small>
         </div>
-
         <div class="nutrient">
-          <div class="nutrient-heading">
-            <span>糖</span>
-            <strong id="sugarSummary"></strong>
-          </div>
-          <div class="nutrient-track" id="sugarTrack" aria-hidden="true"></div>
+          <span>糖</span>
+          <strong id="sugarSummary"></strong>
           <small id="sugarLimit">上限</small>
+        </div>
+        <div class="nutrient">
+          <span>鈉</span>
+          <strong id="sodiumSummary"></strong>
+          <small id="sodiumLimit">上限</small>
         </div>
       </section>
 
@@ -417,6 +415,21 @@
           <span>g</span>
         </div>
       </div>
+      <div class="form-group">
+        <label for="sodiumInput">鈉</label>
+
+        <div class="input-unit">
+          <input
+            id="sodiumInput"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            placeholder="選填"
+          >
+          <span>mg</span>
+        </div>
+      </div>
     </div>
 
 
@@ -433,7 +446,7 @@
   </section>
 
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 
 </body>
 </html>

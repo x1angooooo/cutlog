@@ -1085,25 +1085,32 @@ header h1 { font-size: 25px; letter-spacing: -.045em; }
   font-size: 12px; font-weight: 500; color: var(--muted);
 }
 .calorie-meter { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
-.calorie-meter::before, .nutrient-track, .macro-track {
+.calorie-meter::before, .macro-track {
   display: block; height: 3px; border-radius: 2px;
   background: linear-gradient(to right, var(--muted) var(--filled, 0%), var(--soft) 0);
 }
 .calorie-meter::before { content: ""; flex: 1; }
-.macros, .nutrient-row { gap: 0; background: var(--surface); border: 1px solid var(--rule); }
-.macros { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 0; border-radius: 12px 12px 0 0; }
+.macros { gap: 0; background: var(--surface); border: 1px solid var(--rule); }
+.macros { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 6px; border-radius: 12px; }
 .macro, .nutrient { background: transparent; border-radius: 0; text-align: left; padding: 13px clamp(9px, 2.7vw, 18px); }
-.macro + .macro, .nutrient + .nutrient { border-inline-start: 1px solid var(--rule); }
+.macro + .macro { border-inline-start: 1px solid var(--rule); }
 .macro span, .nutrient span { color: var(--muted); margin: 0; font-size: 13px; }
 .macro .macro-current { margin: 3px 0; font-size: clamp(21px,5vw,26px); font-weight: 550; letter-spacing: -.04em; color: var(--ink); }
 .macro-current small { font-size: 12px; font-weight: 450; }
 .macro .macro-goal, .nutrient small { color: var(--muted); font-size: 12px; font-weight: 400; }
 .macro .macro-track { margin-top: 9px; }
-.nutrient-row { border-top: 0; border-radius: 0 0 12px 12px; margin-bottom: 24px; }
-.nutrient { min-width: 0; padding-block: 10px; }
-.nutrient-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 5px; }
-.nutrient strong { color: var(--ink); font-size: 15px; font-weight: 600; margin: 0; }
-.nutrient-track { margin: 6px 0 3px; height: 2px; }
+.nutrient-row { display: block; margin-bottom: 24px; }
+.nutrient {
+  display: grid;
+  grid-template-columns: minmax(4em,1fr) auto minmax(7em,auto);
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 4px;
+  text-align: left;
+}
+.nutrient + .nutrient { border-top: 1px solid var(--rule); }
+.nutrient strong { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); text-align: right; }
+.nutrient small { text-align: right; }
 .macro .over-limit .macro-current,
 .nutrient .over-limit, .import-feedback, .delete-button, .history-delete-button { color: var(--error); }
 .section-title h2 { font-size: 19px; margin: 0 0 10px; }
@@ -1278,3 +1285,5 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
   content: ""; position: absolute; bottom: -3px; left: 7px; width: 4px; height: 6px;
   border-radius: 4px; background: var(--fur); box-shadow: 5px -1px var(--fur);
 }
+
+.nutrient-input-grid .form-group:last-child { grid-column: 1 / -1; }

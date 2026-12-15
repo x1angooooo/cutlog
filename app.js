@@ -60,6 +60,7 @@ const sugarSummary = document.getElementById("sugarSummary");
 
 const FIBER_PER_1000_KCAL = 14;
 const SUGAR_LIMIT = 25;
+const SODIUM_LIMIT_MG = 2000;
 const nutrientFormat = new Intl.NumberFormat("zh-TW", {
   maximumFractionDigits: 2
 });
@@ -88,6 +89,7 @@ const fatInput =
   document.getElementById("fatInput");
 
 const fiberInput = document.getElementById("fiberInput");
+const sodiumInput = document.getElementById("sodiumInput");
 const sugarInput = document.getElementById("sugarInput");
 
 const rememberedFoodList =
@@ -124,7 +126,8 @@ const nutrientFields = [
   ["carbs", carbsInput, "碳水"],
   ["fat", fatInput, "脂肪"],
   ["fiber", fiberInput, "膳食纖維"],
-  ["sugar", sugarInput, "糖"]
+  ["sugar", sugarInput, "糖"],
+  ["sodium_mg", sodiumInput, "鈉"]
 ];
 
 
@@ -537,7 +540,8 @@ function getNutritionTotals(entries) {
     carbs: 0,
     fat: 0,
     fiber: null,
-    sugar: null
+    sugar: null,
+    sodium_mg: null
   };
 
   for (const entry of entries) {
@@ -550,6 +554,10 @@ function getNutritionTotals(entries) {
       totals.fiber = (totals.fiber ?? 0) + entry.fiber;
     }
 
+    if (Number.isFinite(entry.sodium_mg)) {
+      totals.sodium_mg = (totals.sodium_mg ?? 0) + entry.sodium_mg;
+    }
+
     if (Number.isFinite(entry.sugar)) {
       totals.sugar = (totals.sugar ?? 0) + entry.sugar;
     }
@@ -559,14 +567,16 @@ function getNutritionTotals(entries) {
 }
 
 
-function formatNutrientDetails({ fiber, sugar }) {
-  if (fiber == null && sugar == null) {
+function formatNutrientDetails({ fiber, sugar, sodium_mg }) {
+  if (fiber == null && sugar == null && sodium_mg == null) {
     return "";
   }
 
   const fiberText = fiber == null ? "—" : `${nutrientFormat.format(fiber)} g`;
   const sugarText = sugar == null ? "—" : `${nutrientFormat.format(sugar)} g`;
-  return `膳食纖維 ${fiberText} · 糖 ${sugarText}`;
+  const sodiumText = sodium_mg == null ? "" :
+    ` · 鈉 ${nutrientFormat.format(sodium_mg)} mg`;
+  return `膳食纖維 ${fiberText} · 糖 ${sugarText}${sodiumText}`;
 }
 
 
@@ -826,6 +836,7 @@ function importNutrition(input) {
 
   for (const [key, , label] of nutrientFields) {
     const value = food[key];
+    if (key === "sodium_mg" && value === undefined) continue;
     if (value !== null && (!Number.isFinite(value) || value < 0)) {
       importFeedback.textContent = `${label}欄位須為 0 以上的數字，未知時請填 null。`;
       return false;
@@ -982,6 +993,7 @@ function rememberFood(meal) {
 
       fiber: meal.fiber,
       sugar: meal.sugar,
+      sodium_mg: meal.sodium_mg,
 
       favorite:
         false,
@@ -1348,7 +1360,7 @@ function renderMeals() {
 
 function updateSummary() {
 
-  const { calories, protein, carbs, fat, fiber, sugar } =
+  const { calories, protein, carbs, fat, fiber, sugar, sodium_mg } =
     getNutritionTotals(getSelectedMeals());
 
   const fiberGoal = Math.round(goals.calories * FIBER_PER_1000_KCAL / 1000);
@@ -1360,15 +1372,19 @@ function updateSummary() {
     [sugarSummary, "sugar", sugarTotal, SUGAR_LIMIT, "上限"]
   ]) {
     summary.textContent = `${nutrientFormat.format(amount)} g`;
-    const track = document.getElementById(key + "Track");
-    const percent = limit > 0 ? Math.min(100, Math.max(0, amount / limit * 100)) : 0;
-    track.style.setProperty("--filled", percent + "%");
     document.getElementById(key + "Limit").textContent = `${caption} ${limit} g`;
   }
   if (sugarOverLimit) {
     document.getElementById("sugarLimit").textContent += " · 已超標";
   }
   sugarSummary.classList.toggle("over-limit", sugarOverLimit);
+
+  const sodiumSummary = document.getElementById("sodiumSummary");
+  const sodiumReached = sodium_mg !== null && sodium_mg >= SODIUM_LIMIT_MG;
+  sodiumSummary.textContent = sodium_mg === null ? "—" : `${nutrientFormat.format(sodium_mg)} mg`;
+  sodiumSummary.classList.toggle("over-limit", sodiumReached);
+  document.getElementById("sodiumLimit").textContent =
+    sodiumReached ? "上限 2,000 mg · 已達上限" : "上限 2,000 mg";
 
   currentCalories.textContent =
     calories.toFixed(0);
@@ -1430,7 +1446,7 @@ function saveMeal() {
   }
 
 
-  if (!fiberInput.reportValidity() || !sugarInput.reportValidity()) {
+  if (!fiberInput.reportValidity() || !sugarInput.reportValidity() || !sodiumInput.reportValidity()) {
     return;
   }
 
