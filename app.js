@@ -834,6 +834,8 @@ function importNutrition(input) {
     return false;
   }
 
+  if (food.sodium_mg === undefined) food.sodium_mg = food.sodium;
+
   for (const [key, , label] of nutrientFields) {
     const value = food[key];
     if (key === "sodium_mg" && value === undefined) continue;
