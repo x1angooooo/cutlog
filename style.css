@@ -639,7 +639,7 @@ header h1 {
 }
 
 .nutrient-input-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .save-button {
@@ -1286,4 +1286,39 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
   border-radius: 4px; background: var(--fur); box-shadow: 5px -1px var(--fur);
 }
 
-.nutrient-input-grid .form-group:last-child { grid-column: 1 / -1; }
+
+
+
+/* Nutrition CP value */
+.masthead { gap:8px; }
+.tabs {display:flex; flex-shrink:0;}
+.tab-button {white-space:nowrap; padding-inline:11px;min-height:44px;}
+.meal-cp {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:7px;font-size:13px;color:var(--muted);}
+.meal-cp strong {color:var(--ink);border-left:1px solid var(--rule);padding-left:8px;font-weight:600;}
+.cp-rank-list {display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+.cp-rank-row {display:flex;align-items:center;gap:12px;padding:15px;border:1px solid var(--rule);background:var(--surface);border-radius:12px;}
+.cp-rank-index {width:24px;flex:none;color:var(--muted);}
+.cp-rank-name {flex:1;min-width:0;overflow-wrap:anywhere;}
+.cp-rank-score {font-size:23px;color:var(--ink);}
+.cp-explanation {font-size:13px;color:var(--muted);margin:10px 0 16px;line-height:1.5;}
+.history-food>span:last-child {text-align:right;}
+@media(max-width:350px){.container{padding-inline:12px}.wordmark{font-size:29px;gap:2px}.holly{width:28px}.tab-button{font-size:13px;padding-inline:8px}}
+
+/* Daily expense stays on the right, immediately above the calorie track. */
+.calorie-number {grid-column:1;}
+.calorie-card .daily-spend {grid-column:2;grid-row:2;align-self:end;justify-self:end;margin-bottom:4px;color:var(--muted);font-size:12px;font-weight:400;line-height:1.5;white-space:nowrap;}
+.calorie-meter {grid-row:3;}
+/* Compact manual entry: six nutrient controls in two rows, then price and score. */
+.macro-input-grid {grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px;}
+.macro-input-grid .form-group {min-width:0;margin-bottom:12px;}
+.macro-input-grid .input-unit input {padding:12px 26px 12px 10px;min-width:0;}
+.macro-input-grid .input-unit span {right:8px;font-size:12px;}
+.nutrient-input-grid .form-group:last-child .input-unit input {padding-right:31px;}
+.macro-input-grid input::-webkit-inner-spin-button,.macro-input-grid input::-webkit-outer-spin-button {appearance:none;margin:0;}
+.macro-input-grid input[type=number] {appearance:textfield;}
+.price-cp-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;}
+.price-cp-row .form-group {min-width:0;margin-bottom:0;}
+.price-cp-row .input-unit input {padding:12px 43px 12px 10px;}
+.price-cp-row .input-unit span {right:10px;font-size:12px;}
+.cp-output output {display:flex;align-items:center;min-height:49px;padding:10px 12px;font-size:24px;line-height:1.1;letter-spacing:-.035em;font-weight:550;font-variant-numeric:tabular-nums;color:var(--ink);}
+.compact-cp-note {margin:7px 0 8px;font-size:12px;}
