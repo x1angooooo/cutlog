@@ -1,11 +1,11 @@
 const CACHE_NAME =
-  "food-log-v9";
+  "food-log-v11";
 
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=8",
-  "./app.js?v=9",
+  "./style.css?v=11",
+  "./app.js?v=11",
   "./manifest.json"
 ];
 
@@ -146,3 +146,4 @@ self.addEventListener(
 
   }
 );
+
