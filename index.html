@@ -38,7 +38,7 @@
     rel="apple-touch-icon"
     href="icons/icon-192.png"
   >
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 
 <body>
@@ -63,6 +63,7 @@
         歷史
       </button>
 
+      <button id="cpTab" class="tab-button" type="button">CP 值</button>
       </nav>
     </div>
 
@@ -98,6 +99,7 @@
         </div>
 
 
+        <span class="daily-spend" id="dailyPrice">花費 —</span>
         <div class="calorie-meter" id="calorieProgress">
           <span id="caloriePercent">0%</span>
         </div>
@@ -181,6 +183,11 @@
 
     </section>
 
+    <section id="cpPage" class="hidden">
+      <header><h1>CP 值排行</h1><span class="date">每 NT$100</span></header>
+      <div id="cpRankList" class="cp-rank-list"></div>
+      <p class="cp-explanation">只計入有價格及完整營養資料的餐點。以總糖估算扣分。</p>
+    </section>
   </main>
 
 
@@ -385,6 +392,22 @@
 
     <div class="macro-input-grid nutrient-input-grid">
       <div class="form-group">
+        <label for="sugarInput">糖</label>
+
+        <div class="input-unit">
+          <input
+            id="sugarInput"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            placeholder="選填"
+          >
+          <span>g</span>
+        </div>
+      </div>
+
+      <div class="form-group">
         <label for="fiberInput">膳食纖維</label>
 
         <div class="input-unit">
@@ -400,21 +423,6 @@
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="sugarInput">糖</label>
-
-        <div class="input-unit">
-          <input
-            id="sugarInput"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="any"
-            placeholder="選填"
-          >
-          <span>g</span>
-        </div>
-      </div>
       <div class="form-group">
         <label for="sodiumInput">鈉</label>
 
@@ -433,6 +441,17 @@
     </div>
 
 
+    <div class="price-cp-row">
+      <div class="form-group">
+        <label for="priceInput">餐點價格</label>
+        <div class="input-unit"><input id="priceInput" type="number" min="1" step="any" inputmode="decimal" placeholder="選填"><span>NT$</span></div>
+      </div>
+      <div class="form-group cp-output">
+        <label for="formCP">CP 值 / NT$100</label>
+        <output id="formCP" aria-live="polite">—</output>
+      </div>
+    </div>
+    <p class="cp-explanation compact-cp-note">以總糖估算扣分。</p>
     <button
       id="saveButton"
       class="save-button"
@@ -446,7 +465,8 @@
   </section>
 
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=11"></script>
 
 </body>
 </html>
+
