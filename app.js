@@ -1,6 +1,9 @@
 const todayTab =
   document.getElementById("todayTab");
 
+const cpTab = document.getElementById("cpTab");
+const cpPage = document.getElementById("cpPage");
+const priceInput = document.getElementById("priceInput");
 const historyTab =
   document.getElementById("historyTab");
 
@@ -757,6 +760,32 @@ function updateGoals() {
 // 今天的飲食
 // =============================
 
+function mealNutritionScore(meal) {
+  const fields=["protein","carbs","fiber","fat","sugar","sodium_mg"];
+  if(fields.some(k=>!Number.isFinite(meal[k])||meal[k]<0))return null;
+  const cap=(v,t)=>Math.min(v/t,1);
+  return Math.max(0,40*cap(meal.protein,30)+25*cap(meal.carbs,60)+15*cap(meal.fiber,8)+10*cap(meal.fat,15)-6*meal.sugar/10-4*meal.sodium_mg/700);
+}
+function mealCP(meal) {
+  const s=mealNutritionScore(meal);
+  return s===null||!Number.isFinite(meal.price)||meal.price<=0?null:s*100/meal.price;
+}
+function cpText(v){return v===null?"—":v.toFixed(1);}
+function priceText(m){return Number.isFinite(m.price)&&m.price>0?"NT$ "+nutrientFormat.format(m.price):"未填價格";}
+function updateCPForm(){
+  const m={price:priceInput.value===""?null:priceInput.valueAsNumber};
+  for(const [key,input] of nutrientFields)m[key]=input.value===""?null:input.valueAsNumber;
+  document.getElementById("formCP").textContent=cpText(mealCP(m));
+}
+function updateDailySpend(list){
+  const priced=list.filter(m=>Number.isFinite(m.price)&&m.price>0);
+  const total=priced.reduce((sum,m)=>sum+m.price,0);
+  document.getElementById("dailyPrice").textContent=priced.length?"花費 NT$ "+nutrientFormat.format(total):"花費 —";
+}
+function renderCPRank(){
+  const rows=meals.filter(m=>mealCP(m)!==null).sort((a,b)=>mealCP(b)-mealCP(a));
+  document.getElementById("cpRankList").innerHTML=rows.length?rows.map((m,i)=>`<div class="cp-rank-row"><span class="cp-rank-index">${i+1}</span><div class="cp-rank-name"><strong>${escapeHTML(m.name)}</strong><div class="meal-info">${priceText(m)} · ${escapeHTML(m.date.slice(5))} · P ${formatFoodValue(m.protein,1)} g</div></div><strong class="cp-rank-score">${cpText(mealCP(m))}</strong></div>`).join(""):'<div class="empty">尚無可計算 CP 值的餐點</div>';
+}
 function getSelectedMeals() {
   return meals.filter(meal => meal.date === selectedDate);
 }
@@ -845,6 +874,9 @@ function importNutrition(input) {
     }
   }
 
+  if(food.price!==undefined&&food.price!==null&&(!Number.isFinite(food.price)||food.price<=0)){
+    importFeedback.textContent="價格須為正數，未知請填 null。";return false;
+  }
   populateFoodForm(food);
   nutritionJson.value = "";
   importFeedback.textContent = "";
@@ -930,6 +962,8 @@ function populateFoodForm(food) {
   for (const [key, input] of nutrientFields) {
     input.value = food[key] ?? "";
   }
+  priceInput.value=food.price??"";
+  updateCPForm();
 }
 
 
@@ -1296,6 +1330,7 @@ function renderMeals() {
             </div>
 
             ${nutrientDetails ? `<div class="meal-info">${nutrientDetails}</div>` : ""}
+            <div class="meal-cp"><span>${priceText(meal)}</span><strong>CP ${cpText(mealCP(meal))}</strong></div>
 
           </div>
 
@@ -1352,7 +1387,8 @@ function renderMeals() {
 
 
   updateSummary();
-
+  updateDailySpend(getSelectedMeals());
+  renderCPRank();
 }
 
 
@@ -1452,7 +1488,8 @@ function saveMeal() {
     return;
   }
 
-  const updatedFood = { name };
+  if(!priceInput.reportValidity())return;
+  const updatedFood = { name, price:priceInput.value===""?null:priceInput.valueAsNumber };
 
   for (const [key, input] of nutrientFields) {
     updatedFood[key] = input.value === "" ? null : input.valueAsNumber;
@@ -1610,6 +1647,7 @@ function renderHistory() {
 
                 <span>
 
+                  ${Number.isFinite(meal.price)&&meal.price>0?priceText(meal)+" · CP "+cpText(mealCP(meal))+" · ":""}
                   ${formatFoodValue(meal.calories, 0)}
                   kcal
 
@@ -1768,6 +1806,8 @@ todayTab.addEventListener(
       "active"
     );
 
+    cpPage.classList.add("hidden");
+    cpTab.classList.remove("active");
     selectLogDate(getTodayDate());
 
   }
@@ -1794,6 +1834,8 @@ historyTab.addEventListener(
       "active"
     );
 
+    cpPage.classList.add("hidden");
+    cpTab.classList.remove("active");
     renderHistory();
 
   }
@@ -1804,6 +1846,13 @@ historyTab.addEventListener(
 // 記憶 / 手動
 // =============================
 
+cpTab.addEventListener("click",()=>{
+  todayPage.classList.add("hidden");historyPage.classList.add("hidden");cpPage.classList.remove("hidden");
+  todayTab.classList.remove("active");historyTab.classList.remove("active");cpTab.classList.add("active");
+  renderCPRank();
+});
+for(const [,input] of nutrientFields)input.addEventListener("input",updateCPForm);
+priceInput.addEventListener("input",updateCPForm);
 for (const [tab] of addModes) {
   tab.addEventListener("click", () => showAddMode(tab));
 }
