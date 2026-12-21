@@ -748,6 +748,7 @@ function updateGoals() {
 
 
   saveGoals();
+  recordGoalSnapshot();
 
   updateSummary();
 
@@ -783,7 +784,7 @@ function updateDailySpend(list){
   document.getElementById("dailyPrice").textContent=priced.length?"花費 NT$ "+nutrientFormat.format(total):"花費 —";
 }
 function renderCPRank(){
-  const rows=meals.filter(m=>mealCP(m)!==null).sort((a,b)=>mealCP(b)-mealCP(a));
+  const rows=meals.filter(m=>mealCP(m)!==null).sort((a,b)=>mealCP(b)-mealCP(a)).slice(0,30);
   document.getElementById("cpRankList").innerHTML=rows.length?rows.map((m,i)=>`<div class="cp-rank-row"><span class="cp-rank-index">${i+1}</span><div class="cp-rank-name"><strong>${escapeHTML(m.name)}</strong><div class="meal-info">${priceText(m)} · ${escapeHTML(m.date.slice(5))} · P ${formatFoodValue(m.protein,1)} g</div></div><strong class="cp-rank-score">${cpText(mealCP(m))}</strong></div>`).join(""):'<div class="empty">尚無可計算 CP 值的餐點</div>';
 }
 function getSelectedMeals() {
@@ -1388,6 +1389,7 @@ function renderMeals() {
 
   updateSummary();
   updateDailySpend(getSelectedMeals());
+  renderDailyActivity(selectedDate);
   renderCPRank();
 }
 
@@ -1550,193 +1552,7 @@ function deleteMeal(id) {
 // =============================
 
 function renderHistory() {
-
-  historyList.innerHTML =
-    "";
-
-
-  if (
-    meals.length === 0
-  ) {
-
-    historyList.innerHTML = `
-      <div class="empty">
-
-        還沒有歷史紀錄
-
-      </div>
-    `;
-
-    return;
-
-  }
-
-
-  const grouped =
-    {};
-
-
-  meals.forEach(
-    meal => {
-
-      const date =
-        String(
-          meal.date
-        );
-
-
-      if (
-        !grouped[date]
-      ) {
-
-        grouped[date] =
-          [];
-
-      }
-
-
-      grouped[date].push(
-        meal
-      );
-
-    }
-  );
-
-
-  const dates =
-    Object.keys(
-      grouped
-    )
-      .sort()
-      .reverse();
-
-
-  dates.forEach(
-    date => {
-
-      const dayMeals =
-        grouped[date];
-
-      const totals = getNutritionTotals(dayMeals);
-      const { calories, protein, carbs, fat } = totals;
-      const nutrientDetails = formatNutrientDetails(totals);
-
-
-      const card =
-        document.createElement(
-          "div"
-        );
-
-      card.className =
-        "history-day";
-
-
-      const foodHTML =
-        dayMeals
-          .map(
-            meal => `
-              <div class="history-food">
-
-                <span>
-
-                  ${escapeHTML(
-                    meal.name
-                  )}
-
-                </span>
-
-                <span>
-
-                  ${Number.isFinite(meal.price)&&meal.price>0?priceText(meal)+" · CP "+cpText(mealCP(meal))+" · ":""}
-                  ${formatFoodValue(meal.calories, 0)}
-                  kcal
-
-                </span>
-
-              </div>
-            `
-          )
-          .join("");
-
-
-      card.innerHTML = `
-        <div class="history-date">
-
-          <h3>
-            ${escapeHTML(date)}
-          </h3>
-
-
-          <div class="history-actions">
-
-            <span class="history-total">
-
-              ${calories.toFixed(0)}
-              kcal
-
-            </span>
-
-
-            <button
-              class="history-delete-button"
-              type="button"
-            >
-
-              刪除
-
-            </button>
-
-          </div>
-
-        </div>
-
-
-        <div class="history-macros">
-
-          P ${protein.toFixed(1)} g
-
-          · C ${carbs.toFixed(1)} g
-
-          · F ${fat.toFixed(1)} g
-
-        </div>
-
-
-        ${nutrientDetails ? `<div class="meal-info">${nutrientDetails}</div>` : ""}
-
-        <div class="history-foods">
-
-          ${foodHTML}
-
-        </div>
-      `;
-
-
-      const deleteButton =
-        card.querySelector(
-          ".history-delete-button"
-        );
-
-
-      deleteButton.addEventListener(
-        "click",
-        function () {
-
-          deleteHistoryDay(
-            date
-          );
-
-        }
-      );
-
-
-      historyList.appendChild(
-        card
-      );
-
-    }
-  );
-
+  renderHistoryWorkspace();
 }
 
 
@@ -1748,7 +1564,7 @@ function deleteHistoryDay(date) {
 
   const confirmed =
     confirm(
-      `確定要刪除 ${date} 的全部紀錄嗎？`
+      `確定要刪除 ${date} 的全部餐點紀錄嗎？`
     );
 
 
@@ -1926,6 +1742,8 @@ overlay.addEventListener(
 // 初始化
 // =============================
 
+initHistoryWorkspace();
+initActivityWorkspace();
 renderMeals();
 
 renderHistory();

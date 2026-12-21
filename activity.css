@@ -1,0 +1,37 @@
+/* Compact daily controls; the movement tier is independent of gym sessions. */
+.daily-activity {margin:4px 0 22px;padding:0;min-width:0}
+.daily-activity-head {display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.daily-activity-head h2 {font-size:15px;font-weight:650;color:var(--ink);margin:0}
+.daily-activity-head small,.movement-label small {font-size:11px;color:var(--muted)}
+.training-buttons {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.training-buttons button,.movement-buttons button {min-height:43px;border:1px solid var(--rule);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:550;padding:4px 0;white-space:nowrap;box-shadow:0 2px 0 var(--rule);transition:transform .2s cubic-bezier(.2,.85,.35,1.55),background .16s ease,color .16s ease,box-shadow .17s ease;touch-action:manipulation}
+.training-buttons button.active,.movement-buttons button.active {background:var(--action);color:var(--on-action);border-color:var(--action)}
+.training-buttons button:active,.movement-buttons button:active {transform:translateY(2px) scale(.92);box-shadow:0 0 0 transparent}
+.training-buttons button:disabled,.movement-buttons button:disabled {opacity:.45}
+.movement-row {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px}
+.movement-label {display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:550;color:var(--ink);white-space:nowrap}
+.movement-buttons {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:52%;max-width:195px}
+.movement-buttons button {min-height:36px;font-size:12px;border-radius:7px}
+.training-dot {display:inline-block;width:6px;height:6px;flex:none;border-radius:50%;background:#788db1}
+.calendar-day.selected .training-dot {background:#a9bfe5}
+.calendar-legend {gap:9px 13px}
+.history-training-tags {display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.training-tag {font-size:12px;color:var(--ink);background:var(--soft);border-radius:5px;padding:6px 10px}
+.history-activity-text {font-size:12px;color:var(--muted);margin-top:10px;display:flex;gap:8px}
+.history-activity-text strong {font-weight:550;color:var(--ink)}
+.training-overview {margin:0 0 12px}
+.frequency-grid {display:grid;gap:7px}
+.frequency-row {display:grid;grid-template-columns:34px minmax(0,1fr) 40px;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.frequency-row b {color:var(--ink);text-align:right;font-weight:550;font-variant-numeric:tabular-nums}
+.frequency-track {height:6px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.frequency-track i {display:block;height:100%;border-radius:10px;background:#788db1}
+.frequency-track .movement-fill {background:#849778}
+.movement-trend-title {font-size:13px;color:var(--ink);font-weight:600;margin:17px 0 11px}
+.history-head {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.history-head h1 {margin:0}
+.export-all-button {min-height:43px;border:0;border-radius:10px;padding:9px 14px;white-space:nowrap;background:var(--action);color:var(--on-action);font-size:14px;font-weight:600;touch-action:manipulation;transition:transform .16s ease}
+.export-all-button:active {transform:scale(.96)}
+.history-export-status {font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.history-export-status:empty {display:none}
+@media(max-width:345px){.training-buttons{gap:3px}.training-buttons button{font-size:12px}.movement-label{gap:4px;font-size:12px}.movement-label small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.training-buttons button,.movement-buttons button{transition:none}}
