@@ -9,10 +9,8 @@
   >
 
   <title>Cutlog</title>
-  <link
-    rel="manifest"
-    href="manifest.json"
-  >
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
 
   <meta
     name="theme-color"
@@ -33,12 +31,9 @@
     name="apple-mobile-web-app-title"
     content="Cutlog"
   >
-
-  <link
-    rel="apple-touch-icon"
-    href="icons/icon-192.png"
-  >
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="history.css?v=12">
+  <link rel="stylesheet" href="activity.css?v=12">
 </head>
 
 <body>
@@ -146,6 +141,27 @@
       </section>
 
 
+      <section id="dailyActivity" class="daily-activity">
+        <div class="daily-activity-head"><h2>健身紀錄</h2><small id="trainingStatus">無健身</small></div>
+        <div class="training-buttons" aria-label="訓練項目（可複選）">
+          <button type="button" data-training="胸" aria-pressed="false">胸</button>
+          <button type="button" data-training="背" aria-pressed="false">背</button>
+          <button type="button" data-training="矯正" aria-pressed="false">矯正</button>
+          <button type="button" data-training="腿" aria-pressed="false">腿</button>
+          <button type="button" data-training="肩" aria-pressed="false">肩</button>
+          <button type="button" data-training="手" aria-pressed="false">手</button>
+          <button type="button" data-training="有氧" aria-pressed="false">有氧</button>
+        </div>
+        <div class="movement-row">
+          <div class="movement-label">日常活動量 <small id="movementStatus">預設一般</small></div>
+          <div class="movement-buttons" aria-label="不含健身的日常活動量">
+            <button type="button" data-movement="low" aria-label="較少，久坐或幾乎沒走動" aria-pressed="false">較少</button>
+            <button type="button" data-movement="normal" aria-label="一般，平常通勤與日常生活" aria-pressed="true">一般</button>
+            <button type="button" data-movement="high" aria-label="較多，長時間步行或外出遊玩" aria-pressed="false">較多</button>
+          </div>
+        </div>
+      </section>
+
       <section class="meals">
 
         <div class="section-title">
@@ -172,21 +188,129 @@
       class="hidden"
     >
 
-      <header>
+      <header class="history-head">
         <h1>歷史紀錄</h1>
+        <button type="button" class="export-all-button" id="exportAll">匯出分析資料</button>
       </header>
+      <p id="exportStatus" class="history-export-status" role="status"></p>
+      <nav class="history-tabs" aria-label="歷史功能">
+        <button type="button" class="history-tab active" data-history-tab="calendar" aria-selected="true">日曆</button>
+        <button type="button" class="history-tab" data-history-tab="trends" aria-selected="false">趨勢</button>
+        <button type="button" class="history-tab" data-history-tab="body" aria-selected="false">身體</button>
+      </nav>
+      <section id="historyCalendar" class="history-pane" data-history-pane="calendar">
+        <div class="calendar-box">
+          <div class="calendar-top">
+            <button type="button" id="monthPrev" aria-label="上個月">‹</button>
+            <h2 id="calendarMonth"></h2>
+            <button type="button" id="monthNext" aria-label="下個月">›</button>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+          <div class="calendar-legend">
+            <span><i class="meal-dot"></i> 飲食紀錄</span>
+            <span><i class="body-dot"></i> 身體測量</span>
+            <span><i class="training-dot"></i> 健身</span>
+          </div>
+        </div>
 
-      <div
-        id="historyList"
-        class="history-list"
-      ></div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+      <section class="history-pane hidden" data-history-pane="trends" id="historyTrends">
+        <div class="analysis-tools">
+          <h2>飲食趨勢</h2>
+          <div class="period-controls" id="dietPeriods" aria-label="趨勢時間">
+            <button type="button" data-days="7">7 天</button>
+            <button type="button" data-days="30" class="active">30 天</button>
+            <button type="button" data-days="90">90 天</button><button type="button" data-days="all">All Time</button>
+          </div>
+        </div>
+
+        <div id="dietOverview"></div>
+        <div class="insight-card">
+          <div class="analysis-tools within-card">
+            <h3>每日攝取</h3>
+            <select id="dietMetric" aria-label="營養素">
+              <option value="calories">熱量</option><option value="protein">蛋白質</option><option value="carbs">碳水</option><option value="fat">脂肪</option><option value="price">花費</option>
+            </select>
+          </div>
+          <div class="chart-zoom-tools" id="dietZoom">
+            <span class="chart-visible-range" id="dietVisibleRange" aria-live="polite"></span>
+            <div class="chart-zoom-buttons">
+              <button type="button" data-zoom="out" aria-label="縮小圖表">−</button>
+              <button type="button" data-zoom="in" aria-label="放大圖表">＋</button>
+              <button type="button" data-zoom="reset" aria-label="重設圖表縮放">重設</button>
+            </div>
+          </div>
+          <input class="chart-pan hidden" id="dietPan" type="range" min="0" max="0" value="0" aria-label="移動日期區間">
+          <div class="zoomable-chart" id="dietChart"></div>
+        </div>
+        <div class="insight-card">
+          <div class="analysis-tools within-card"><h3>平均攝取 vs. 目前 Goal</h3></div>
+          <div id="goalComparison"></div>
+          <p class="history-note" id="goalHistoryNote">只統計有登錄的日期；未記錄的餐點不代表沒有吃。平均值僅與目前 Goal 比較。</p>
+        </div>
+        <div class="insight-card">
+          <h3>同期間身體變化</h3>
+          <div id="goalBodyChanges"></div>
+          <p class="history-note">飲食紀錄與身體趨勢可作為調整 Goal 的參考；不會自動判定目標適合，也不會自動調整目標。</p>
+        </div>
+        <div class="insight-card"><h3>訓練與活動統計</h3><div id="trainingTrends"></div></div>
+      </section>
+      <section class="history-pane hidden" data-history-pane="body" id="historyBody">
+        <div class="analysis-tools">
+          <h2>身體數據</h2>
+          <button type="button" class="history-primary" id="addBody">＋ 測量</button>
+        </div>
+        <div id="bodyForm" class="insight-card body-form hidden">
+          <div class="analysis-tools within-card"><h3 id="bodyFormTitle">新增測量</h3><button type="button" class="history-quiet" id="closeBodyForm">取消</button></div>
+          <div class="form-group body-date">
+            <div class="body-date-head"><label for="bodyDate">測量日期</label><button type="button" class="paste-button" id="pasteBody">貼上 JSON</button></div>
+            <input id="bodyDate" type="date">
+          </div>
+          <div id="bodyPasteFallback" class="hidden body-paste-fallback">
+            <label for="bodyJson">貼上測量結果</label>
+            <textarea id="bodyJson" rows="4" spellcheck="false" placeholder='{"date":"2026-12-21","weight":70.2,"skeletal_muscle":31.5,"body_fat":19.2}'></textarea>
+            <button type="button" class="history-primary" id="importBody">帶入欄位</button>
+          </div>
+          <div class="body-form-grid">
+            <div class="form-group"><label for="bodyWeight">體重</label><div class="input-unit"><input type="number" min="0.1" step="any" inputmode="decimal" id="bodyWeight" placeholder="選填"><span>kg</span></div></div>
+            <div class="form-group"><label for="bodyMuscle">骨骼肌重</label><div class="input-unit"><input type="number" min="0.1" step="any" inputmode="decimal" id="bodyMuscle" placeholder="選填"><span>kg</span></div></div>
+            <div class="form-group"><label for="bodyFat">體脂率</label><div class="input-unit"><input type="number" min="0" max="100" step="any" inputmode="decimal" id="bodyFat" placeholder="選填"><span>%</span></div></div>
+            <div class="form-group"><label for="bodyFatMass">體脂肪重</label><div class="input-unit"><input type="number" min="0" step="any" inputmode="decimal" id="bodyFatMass" placeholder="選填"><span>kg</span></div></div>
+            <div class="form-group"><label for="bodyWaist">腰圍</label><div class="input-unit"><input type="number" min="0.1" step="any" inputmode="decimal" id="bodyWaist" placeholder="選填"><span>cm</span></div></div>
+          </div>
+          <p class="history-note" id="bodyFeedback" role="status"></p>
+          <button type="button" class="save-button" id="saveBody">儲存測量</button>
+        </div>
+        <div id="bodyLatest"></div>
+        <div class="insight-card">
+          <div class="analysis-tools within-card"><h3>測量趨勢</h3>
+            <div class="period-controls" id="bodyPeriods" aria-label="身體趨勢時間"><button type="button" data-days="7">7 天</button><button type="button" data-days="30" class="active">30 天</button><button type="button" data-days="90">90 天</button><button type="button" data-days="all">All Time</button></div>
+          </div>
+
+          <div class="body-metrics" id="bodyMetricButtons" aria-label="身體指標"><button type="button" class="active" data-metric="weight">體重</button><button type="button" data-metric="skeletal_muscle">骨骼肌</button><button type="button" data-metric="body_fat">體脂率</button><button type="button" data-metric="waist">腰圍</button></div>
+          <div class="chart-zoom-tools" id="bodyZoom">
+            <span class="chart-visible-range" id="bodyVisibleRange" aria-live="polite"></span>
+            <div class="chart-zoom-buttons">
+              <button type="button" data-zoom="out" aria-label="縮小圖表">−</button>
+              <button type="button" data-zoom="in" aria-label="放大圖表">＋</button>
+              <button type="button" data-zoom="reset" aria-label="重設圖表縮放">重設</button>
+            </div>
+          </div>
+          <input class="chart-pan hidden" id="bodyPan" type="range" min="0" max="0" value="0" aria-label="移動日期區間">
+          <div class="zoomable-chart" id="bodyChart"></div>
+          <p class="history-note">體脂機測量值可能受水分與測量條件影響，請觀察多次量測的變化。</p>
+        </div>
+        <div class="analysis-tools"><h3>測量紀錄</h3></div>
+        <div id="bodyHistory" class="body-history"></div>
+      </section>
 
     </section>
 
     <section id="cpPage" class="hidden">
       <header><h1>CP 值排行</h1><span class="date">每 NT$100</span></header>
       <div id="cpRankList" class="cp-rank-list"></div>
-      <p class="cp-explanation">只計入有價格及完整營養資料的餐點。以總糖估算扣分。</p>
+      <p class="cp-explanation">僅顯示前 30 名，須有價格及完整營養資料。以總糖估算扣分。</p>
     </section>
   </main>
 
@@ -465,7 +589,9 @@
   </section>
 
 
-  <script src="app.js?v=11"></script>
+  <script src="history.js?v=12"></script>
+  <script src="activity.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 
 </body>
 </html>
